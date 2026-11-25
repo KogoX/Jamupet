@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthContext } from '../context/AuthContext'
 
 /**
@@ -7,6 +7,7 @@ import { useAuthContext } from '../context/AuthContext'
  */
 export function ProtectedRoute({ children }) {
   const { user, loading } = useAuthContext()
+  const location = useLocation()
 
   if (loading) {
     return (
@@ -20,7 +21,8 @@ export function ProtectedRoute({ children }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />
+    const returnTo = `${location.pathname}${location.search}${location.hash}`
+    return <Navigate to={`/auth?returnTo=${encodeURIComponent(returnTo)}`} state={{ from: returnTo }} replace />
   }
 
   return children

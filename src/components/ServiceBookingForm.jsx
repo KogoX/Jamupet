@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Calendar, Clock, MapPin, Users, Phone, ArrowLeft, ArrowRight, AlertCircle, CheckCircle, Loader, Plane, Car, Hotel, Heart, Camera, CreditCard, Navigation, Crosshair, Shield, Info, Truck, Banknote, ShoppingBag } from "lucide-react";
 import BookingMap from "./BookingMap";
 import { useDatabase } from "../hooks/useDatabase";
@@ -30,9 +31,22 @@ import { initiateMpesaStkPush, verifyMpesaReceipt } from "../lib/mpesa";
 
 export default function ServiceBookingForm({ serviceType, onBack }) {
   const { user } = useAuthContext();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const draftKey = `booking-draft:${serviceType}`;
+  const legacyDraftKey = `booking-draft:${serviceType}`;
+  const readDraft = () => {
+    try {
+      const saved = sessionStorage.getItem(draftKey) || sessionStorage.getItem(legacyDraftKey);
+      return JSON.parse(saved || "null");
+    } catch {
+      return null;
+    }
+  };
+  const initialDraft = readDraft();
   const bookingsDb = useDatabase('bookings');
-  const [bookingId, setBookingId] = useState(null);
-  const [activeBooking, setActiveBooking] = useState(null);
+  const [bookingId, setBookingId] = useState(initialDraft?.bookingId || null);
+  const [activeBooking, setActiveBooking] = useState(initialDraft?.activeBooking || null);
   const [isPaying, setIsPaying] = useState(false);
   const [paymentFeedback, setPaymentFeedback] = useState(null);
   const [pickupGps, setPickupGps] = useState(null);
@@ -47,7 +61,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
     mpesa: Phone,
     cash: Banknote
   };
-  const [reservationPaymentMethod, setReservationPaymentMethod] = useState("paystack");
+  const [reservationPaymentMethod, setReservationPaymentMethod] = useState(initialDraft?.reservationPaymentMethod || "paystack");
   const FINAL_PAYMENT_METHOD = "paystack";
 
   // Service icons mapping
@@ -129,17 +143,17 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
 
   const config = serviceFields[serviceType] || serviceFields["airport-transfer"];
   const isQuoteOnlyService = ["safari-tour", "wedding-travel", "intercity-ride"].includes(serviceType);
-  const [formData, setFormData] = useState({});
-  const [bookingStep, setBookingStep] = useState(1);
+  const [formData, setFormData] = useState(initialDraft?.formData || {});
+  const [bookingStep, setBookingStep] = useState(initialDraft?.bookingStep || 1);
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState(initialDraft?.phoneNumber || "");
   const [locationSuggestions, setLocationSuggestions] = useState({});
-  const [locationCoords, setLocationCoords] = useState({});
+  const [locationCoords, setLocationCoords] = useState(initialDraft?.locationCoords || {});
   const [locationLoadingField, setLocationLoadingField] = useState(null);
   const [activeLocationField, setActiveLocationField] = useState(null);
-  const [tripEstimate, setTripEstimate] = useState(null);
+  const [tripEstimate, setTripEstimate] = useState(initialDraft?.tripEstimate || null);
   const [estimateError, setEstimateError] = useState(null);
   const searchDebounceRef = useRef({});
   const mpesaTimeoutRef = useRef(null);
@@ -155,6 +169,85 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
   const [mpesaReceiptInput, setMpesaReceiptInput] = useState("");
   const [mpesaReceiptLoading, setMpesaReceiptLoading] = useState(false);
   const [dropPinMode, setDropPinMode] = useState(null);
+
+  const saveDraftNow = (overrides = {}) => {
+    try {
+      const serialized = JSON.stringify({
+        formData,
+        phoneNumber,
+        locationCoords,
+        tripEstimate,
+        bookingStep,
+        bookingId,
+        activeBooking,
+        reservationPaymentMethod,
+        ...overrides,
+      });
+      sessionStorage.setItem(draftKey, serialized);
+      sessionStorage.setItem(`${draftKey}:${user?.id || "guest"}`, serialized);
+    } catch (error) {
+      console.warn("Unable to save booking draft:", error);
+    }
+  };
+
+  useEffect(() => {
+    const draft = {
+      formData,
+      phoneNumber,
+      locationCoords,
+      tripEstimate,
+      bookingStep,
+      bookingId,
+      activeBooking,
+      reservationPaymentMethod,
+    };
+    try {
+      const serialized = JSON.stringify(draft);
+      sessionStorage.setItem(draftKey, serialized);
+      sessionStorage.setItem(`${draftKey}:${user?.id || "guest"}`, serialized);
+      sessionStorage.setItem(legacyDraftKey, serialized);
+    } catch (error) {
+      console.warn("Unable to save booking draft:", error);
+    }
+  }, [draftKey, legacyDraftKey, user?.id, formData, phoneNumber, locationCoords, tripEstimate, bookingStep, bookingId, activeBooking, reservationPaymentMethod]);
+
+  useEffect(() => {
+    if (!activeBooking?.id || !user?.id) return;
+    let cancelled = false;
+    const restoreBooking = async () => {
+      const { data, error } = await supabase
+        .from("bookings")
+        .select("*")
+        .eq("id", activeBooking.id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (cancelled || error || !data) return;
+      const isPaid = hasPaidReservation(data.payment_status);
+      const savedTotal = Number(data.total_price || activeBooking.totalPriceAmount || 0);
+      const savedReservation = Number(data.price_amount || data.reservation_amount || activeBooking.reservationAmount || 0);
+      const paymentStatus = data.payment_status || activeBooking.paymentStatus;
+      setBookingId(data.id);
+      setActiveBooking((current) => ({
+        ...current,
+        id: data.id,
+        pickupLocation: data.pickup_location || current.pickupLocation,
+        destinationLocation: data.destination_location || current.destinationLocation,
+        date: data.booking_date || current.date,
+        time: data.pickup_time || current.time,
+        passengers: data.passengers || current.passengers,
+        vehicleType: data.vehicle_type || current.vehicleType,
+        paymentStatus,
+        reservationAmount: savedReservation || current.reservationAmount,
+        totalPriceAmount: savedTotal || current.totalPriceAmount,
+        finalPaymentAmount: Math.max(savedTotal - savedReservation, 0) || current.finalPaymentAmount,
+      }));
+      if ((isPaid || paymentStatus === "reservation_pending") && bookingStep < (isPaid ? 3 : 2)) {
+        setBookingStep(isPaid ? 3 : 2);
+      }
+    };
+    restoreBooking();
+    return () => { cancelled = true; };
+  }, [activeBooking?.id, user?.id]);
 
   const locationFieldPriority = ["pickup", "airport", "location", "destination", "hotelName", "eventVenue", "tourType"];
   const fieldNames = config.fields.map((field) => field.name);
@@ -503,7 +596,9 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
     if (!validateForm()) return;
 
     if (!user) {
-      setSubmitStatus({ type: "error", message: "Please login to make a booking" });
+      const returnTo = `${location.pathname}${location.search}${location.hash}`;
+      saveDraftNow();
+      navigate(`/auth?returnTo=${encodeURIComponent(returnTo)}`, { state: { from: returnTo } });
       return;
     }
 
@@ -546,6 +641,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
         status: isQuoteOnlyService ? 'quote_pending' : 'pending',
         notes: formData.specialRequests || formData.notes || '',
         total_price: tripEstimate?.totalPriceCents ?? null,
+        price_amount: tripEstimate?.reservationFeeCents ?? null,
         payment_status: 'pending',
         payment_stage: null,
         payment_method: null,
@@ -562,6 +658,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
 
       const bid = savedBooking[0].id;
       setBookingId(bid);
+      saveDraftNow({ bookingId: bid, bookingStep: 2 });
 
       // Auto-save user to user_profiles so admin can see their details
       try {
@@ -681,6 +778,8 @@ Thank you for booking with us!
   };
 
   const handleBookAnother = () => {
+    sessionStorage.removeItem(draftKey);
+    sessionStorage.removeItem(legacyDraftKey);
     const initialData = {};
     config.fields.forEach(field => {
       initialData[field.name] = "";
@@ -763,6 +862,14 @@ Thank you for booking with us!
     }
 
     const paymentStage = normalizePaymentStage(stage);
+    const selectedMethod = paymentStage === "final" ? FINAL_PAYMENT_METHOD : reservationPaymentMethod;
+    if (selectedMethod === "paystack" && !import.meta.env.VITE_PAYSTACK_PUBLIC_KEY?.trim()) {
+      setPaymentFeedback({
+        type: "error",
+        message: "Paystack public key is missing from this deployed build. Add VITE_PAYSTACK_PUBLIC_KEY in Vercel, then create a new deployment."
+      });
+      return;
+    }
     const paymentKey = `${activeBooking.id}_${paymentStage}`;
 
     // Prevent concurrent payment attempts for same booking+stage
@@ -779,9 +886,6 @@ Thank you for booking with us!
 
     const amount =
       paymentStage === "final" ? activeBooking.finalPaymentAmount : activeBooking.reservationAmount;
-    const selectedMethod =
-      paymentStage === "final" ? FINAL_PAYMENT_METHOD : reservationPaymentMethod;
-
     if (!amount || amount <= 0) {
       delete paymentProcessingRef.current[paymentKey];
       setPaymentFeedback({

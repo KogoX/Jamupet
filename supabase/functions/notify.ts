@@ -13,6 +13,12 @@ interface BookingEmailRequest {
   flightNumber?: string;
 }
 
+interface GenericEmailRequest {
+  to: string;
+  subject: string;
+  html: string;
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -33,12 +39,39 @@ serve(async (req: Request) => {
   }
 
   try {
-    const payload: BookingEmailRequest = await req.json();
+    const payload = await req.json() as BookingEmailRequest & Partial<GenericEmailRequest>;
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     if (!resendApiKey) throw new Error("RESEND_API_KEY is not configured");
-    if (!payload.userEmail) throw new Error("userEmail is required");
-    if (!payload.bookingId) throw new Error("bookingId is required");
+    const isGenericEmail = Boolean(payload.to && payload.subject && payload.html);
+    if (!isGenericEmail && (!payload.userEmail || !payload.bookingId)) {
+      throw new Error("Provide to, subject, and html, or the required booking email fields.");
+    }
+
+    if (isGenericEmail) {
+      const emailResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${resendApiKey}`,
+        },
+        body: JSON.stringify({
+          from: "Jamupet Transit <booking@jamupettransit.com>",
+          to: payload.to,
+          subject: payload.subject,
+          html: payload.html,
+          reply_to: "support@jamupettransit.com",
+        }),
+      });
+      const emailData = await emailResponse.json();
+      if (!emailResponse.ok) {
+        throw new Error(`Resend API error: ${JSON.stringify(emailData)}`);
+      }
+      return new Response(
+        JSON.stringify({ success: true, message: "Notification sent", emailId: emailData.id }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const formattedDate = payload.pickupDate
       ? new Date(payload.pickupDate).toLocaleDateString("en-GB", {

@@ -16,7 +16,12 @@ export default function AuthCallbackPage() {
     // the #access_token hash before this component even mounts.
     // We just need to wait a moment then redirect cleanly.
     const timer = setTimeout(() => {
-      navigate("/", { replace: true });
+      const requestedReturnTo = sessionStorage.getItem("auth-return-to") || "/booking";
+      sessionStorage.removeItem("auth-return-to");
+      const returnTo = requestedReturnTo.startsWith("/") && !requestedReturnTo.startsWith("//")
+        ? requestedReturnTo
+        : "/booking";
+      navigate(returnTo, { replace: true });
     }, 0);
 
     return () => clearTimeout(timer);

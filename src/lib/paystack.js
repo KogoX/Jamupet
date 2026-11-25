@@ -2,7 +2,6 @@ import React from "react";
 import PaystackPop from "@paystack/inline-js";
 import { searchLocationAliases } from "./kenyaLocations";
 
-export const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY;
 export const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
 
 export const KES_CENTS_PER_KM = 130 * 100;
@@ -460,8 +459,12 @@ export function startPaystackCheckout({
   onSuccess,
   onCancel
 }) {
-  if (!PAYSTACK_PUBLIC_KEY) {
-    throw new Error("Missing VITE_PAYSTACK_PUBLIC_KEY. Add it to your .env.local file.");
+  const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY?.trim();
+  if (!publicKey) {
+    throw new Error("VITE_PAYSTACK_PUBLIC_KEY is missing from this deployment. Add your Paystack public key in Vercel and redeploy.");
+  }
+  if (!/^pk_(test|live)_[A-Za-z0-9]+$/.test(publicKey)) {
+    throw new Error("VITE_PAYSTACK_PUBLIC_KEY must be a Paystack public key beginning with pk_test_ or pk_live_.");
   }
 
   if (!email) {
@@ -474,7 +477,7 @@ export function startPaystackCheckout({
 
   const paystack = new PaystackPop();
   paystack.newTransaction({
-    key: PAYSTACK_PUBLIC_KEY,
+    key: publicKey,
     email,
     amount,
     currency: "KES",

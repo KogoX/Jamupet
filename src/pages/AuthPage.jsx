@@ -1,14 +1,17 @@
 import React, { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader, Mail, Lock, User, Chrome, Facebook } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 export default function AuthPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const { signUp, signIn, resetPassword, loading, error: authError, signInWithGoogle, signInWithFacebook } = useAuth()
   
   const modeParam = searchParams.get('mode')
+  const requestedReturnTo = location.state?.from || searchParams.get('returnTo') || '/booking'
+  const returnTo = requestedReturnTo.startsWith('/') && !requestedReturnTo.startsWith('//') ? requestedReturnTo : '/booking'
   const [isSignUp, setIsSignUp] = useState(modeParam === 'signup' ? true : false)
   const [oauthLoading, setOauthLoading] = useState(false)
   const [oauthError, setOauthError] = useState(null)
@@ -67,6 +70,7 @@ export default function AuthPage() {
     setOauthLoading(true)
     setOauthError(null)
     try {
+      sessionStorage.setItem('auth-return-to', returnTo)
       const result = await signInWithGoogle()
       if (!result.success) {
         setOauthError(result.error?.message || 'Google login failed')
@@ -82,6 +86,7 @@ export default function AuthPage() {
     setOauthLoading(true)
     setOauthError(null)
     try {
+      sessionStorage.setItem('auth-return-to', returnTo)
       const result = await signInWithFacebook()
       if (!result.success) {
         setOauthError(result.error?.message || 'Facebook login failed')
@@ -107,8 +112,7 @@ export default function AuthPage() {
         await signIn(formData.email, formData.password)
       }
 
-      // Redirect to booking after auth
-      setTimeout(() => navigate('/booking'), 1000)
+      navigate(returnTo, { replace: true })
     } catch (err) {
       console.error('Auth error:', err)
     } finally {
