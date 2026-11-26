@@ -3,10 +3,11 @@ import { createPortal } from "react-dom";
 import { X, LogIn, UserPlus, Ghost, Chrome, Facebook, Mail, Lock, User, AlertCircle, Loader, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import GoogleOneTap from "./GoogleOneTap";
 
 export default function LoginModal({ isOpen, onClose }) {
   const navigate = useNavigate();
-  const { signIn, signUp, resetPassword, signInWithGoogle, signInWithFacebook, signUpAnonymous, loading, error: authError } = useAuth();
+  const { signIn, signUp, resetPassword, signInWithGoogle, signInWithFacebook, loading, error: authError } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [resetMessage, setResetMessage] = useState(null);
@@ -80,24 +81,6 @@ export default function LoginModal({ isOpen, onClose }) {
       navigate("/booking");
     } catch (err) {
       setError(err.message || "Authentication failed");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleAnonymousLogin = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result = await signUpAnonymous();
-      if (result.success) {
-        handleClose();
-        navigate("/booking");
-      } else {
-        setError(result.error?.message || "Anonymous login failed");
-      }
-    } catch (err) {
-      setError(err.message || "Failed to login anonymously");
     } finally {
       setIsLoading(false);
     }
@@ -274,16 +257,24 @@ export default function LoginModal({ isOpen, onClose }) {
 
               {/* Social Auth */}
               <div className="space-y-2.5 mb-5">
-                <button
-                  onClick={handleGoogleLogin}
-                  disabled={isLoading}
-                  className="w-full rounded-2xl p-3 transition-all duration-300 bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-50"
-                >
-                  <div className="flex items-center justify-center gap-3">
-                    <Chrome size={18} className="text-[#4285F4]" />
-                    <span className="text-white font-semibold text-sm">Continue with Google</span>
-                  </div>
-                </button>
+                <GoogleOneTap
+                  onSuccess={() => {
+                    handleClose();
+                    navigate("/booking");
+                  }}
+                  fallback={(
+                    <button
+                      onClick={handleGoogleLogin}
+                      disabled={isLoading}
+                      className="w-full rounded-2xl p-3 transition-all duration-300 bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-50"
+                    >
+                      <div className="flex items-center justify-center gap-3">
+                        <Chrome size={18} className="text-[#4285F4]" />
+                        <span className="text-white font-semibold text-sm">Continue with Google</span>
+                      </div>
+                    </button>
+                  )}
+                />
 
                 <button
                   onClick={handleFacebookLogin}

@@ -1,118 +1,109 @@
-import React, { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { supabaseAuth } from '../lib/supabase'
 import { useToast } from './ToastProvider'
 
-// Google One Tap component
-// Requires VITE_GOOGLE_CLIENT_ID in environment (.env.local)
-export default function GoogleOneTap() {
+let identityScriptPromise
+
+function loadGoogleIdentityScript() {
+  if (window.google?.accounts?.id) return Promise.resolve()
+  if (identityScriptPromise) return identityScriptPromise
+
+  identityScriptPromise = new Promise((resolve, reject) => {
+    let script = document.querySelector('script[data-google-identity]')
+    if (!script) {
+      script = document.createElement('script')
+      script.src = 'https://accounts.google.com/gsi/client'
+      script.async = true
+      script.defer = true
+      script.dataset.googleIdentity = 'true'
+      document.head.appendChild(script)
+    }
+
+    script.addEventListener('load', resolve, { once: true })
+    script.addEventListener('error', () => reject(new Error('Google Identity Services failed to load')), { once: true })
+  }).catch((error) => {
+    identityScriptPromise = undefined
+    throw error
+  })
+
+  return identityScriptPromise
+}
+
+export default function GoogleOneTap({ onSuccess, fallback = null }) {
   const toast = useToast()
+  const toastRef = useRef(toast)
+  const onSuccessRef = useRef(onSuccess)
+  const buttonRef = useRef(null)
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+
+  toastRef.current = toast
+  onSuccessRef.current = onSuccess
 
   useEffect(() => {
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
-    if (!clientId) return
+    if (!clientId || !buttonRef.current) return
 
     let cancelled = false
 
-    const loadScript = () => {
-      return new Promise((resolve, reject) => {
-        if (window.google && window.google.accounts) return resolve()
-        const s = document.createElement('script')
-        s.src = 'https://accounts.google.com/gsi/client'
-        s.async = true
-        s.defer = true
-        s.onload = () => resolve()
-        s.onerror = () => reject(new Error('Failed to load Google Identity script'))
-        document.head.appendChild(s)
-      })
-    }
-
-    const sendAnalytics = (eventName, payload = {}) => {
-      // client-side analytics hook; adapt to your analytics provider
+    const handleCredential = async (response) => {
       try {
-        if (window.dataLayer && typeof window.dataLayer.push === 'function') {
-          window.dataLayer.push({ event: eventName, ...payload })
-        } else if (window.gtag) {
-          window.gtag('event', eventName, payload)
-        }
-      } catch (e) {
-        // ignore
-      }
-      console.log('Analytics event:', eventName, payload)
-    }
-
-    const handleCredential = async (resp) => {
-      try {
-        const idToken = resp?.credential
+        const idToken = response?.credential
         if (!idToken) {
-          toast?.addToast('Google One Tap: no credential received', { type: 'error' })
-          sendAnalytics('one_tap_signin_error', { reason: 'no_credential' })
+          toastRef.current?.addToast('Google did not return a sign-in credential. Please try again.', { type: 'error' })
           return
         }
 
-        // Exchange Google ID token for Supabase session
-        let result
-        if (supabaseAuth?.signInWithIdToken) {
-          result = await supabaseAuth.signInWithIdToken({ provider: 'google', id_token: idToken })
-        } else if (supabaseAuth?.signInWithOAuth) {
-          // fallback: open oauth flow (less ideal)
-          result = await supabaseAuth.signInWithOAuth({ provider: 'google' })
-        }
+        const { data, error } = await supabaseAuth.signInWithIdToken({
+          provider: 'google',
+          token: idToken,
+        })
+        if (error) throw error
 
-        // check result for errors
-        if (result?.error) {
-          console.error('OneTap sign-in error', result.error)
-          toast?.addToast('Sign-in failed. Please try again.', { type: 'error' })
-          sendAnalytics('one_tap_signin_error', { reason: result.error?.message || 'unknown' })
-        } else {
-          toast?.addToast('Signed in with Google', { type: 'success' })
-          sendAnalytics('one_tap_signin_success', { method: 'one_tap' })
-        }
+        toastRef.current?.addToast('Signed in with Google', { type: 'success' })
+        onSuccessRef.current?.(data)
       } catch (err) {
-        console.error('OneTap sign-in exception', err)
-        toast?.addToast('Sign-in error. Check console.', { type: 'error' })
-        sendAnalytics('one_tap_signin_error', { reason: err?.message || 'exception' })
+        console.error('Google One Tap sign-in failed', err)
+        toastRef.current?.addToast(err?.message || 'Google sign-in failed. Please try again.', { type: 'error' })
       }
     }
 
-    loadScript()
+    loadGoogleIdentityScript()
       .then(() => {
-        if (cancelled) return
-        /* global google */
+        if (cancelled || !buttonRef.current) return
+
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: handleCredential,
           auto_select: false,
-          cancel_on_tap_outside: true
+          cancel_on_tap_outside: true,
+          context: 'signin',
         })
 
-        // Render the One Tap prompt (no UI node required)
-        window.google.accounts.id.prompt((notification) => {
-          // notification: { isNotDisplayed, isSkippedMoment, isDismissedMoment }
-          if (notification?.isNotDisplayed) {
-            sendAnalytics('one_tap_prompt_not_displayed')
-          } else if (notification?.isSkippedMoment) {
-            sendAnalytics('one_tap_prompt_skipped')
-          } else if (notification?.isDismissedMoment) {
-            toast?.addToast('One Tap dismissed', { type: 'info' })
-            sendAnalytics('one_tap_prompt_dismissed')
-          } else {
-            // prompt shown
-            sendAnalytics('one_tap_prompt_shown')
-          }
+        const width = Math.min(Math.max(Math.floor(buttonRef.current.getBoundingClientRect().width), 120), 400)
+        window.google.accounts.id.renderButton(buttonRef.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'pill',
+          logo_alignment: 'left',
+          width,
         })
+
+        // The visible Google button remains available when browser settings suppress One Tap.
+        window.google.accounts.id.prompt()
       })
       .catch((err) => {
         console.error('Failed to init Google One Tap', err)
-        toast?.addToast('Failed to initialize Google One Tap', { type: 'error' })
-        sendAnalytics('one_tap_init_error', { reason: err?.message })
+        toastRef.current?.addToast('Google sign-in could not be loaded. Please use the other sign-in option.', { type: 'error' })
       })
 
     return () => {
       cancelled = true
-      // hide the One Tap if needed
-      try { window.google?.accounts?.id?.cancel() } catch (e) {}
+      window.google?.accounts?.id?.cancel()
     }
-  }, [toast])
+  }, [clientId])
 
-  return null
+  if (!clientId) return fallback
+
+  return <div ref={buttonRef} className="w-full" aria-label="Sign in with Google" />
 }

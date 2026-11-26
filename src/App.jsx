@@ -43,7 +43,6 @@ import { ProtectedAdminRoute } from "./pages/admin/ProtectedAdminRoute";
 
 // Added Accessibility Widget Import
 import AccessibilityWidget from './components/AccessibilityWidget';
-import GoogleOneTap from './components/GoogleOneTap';
 
 function AppContent({ isLoading }) {
   const location = useLocation();
@@ -78,7 +77,6 @@ function AppContent({ isLoading }) {
         <>
           <div className="relative z-[1000]">
             <Navbar />
-            <GoogleOneTap />
           </div>
           <AccessibilityWidget />
         </>

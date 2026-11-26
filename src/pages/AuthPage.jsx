@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader, Mail, Lock, User, Chrome, Facebook } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import GoogleOneTap from '../components/GoogleOneTap'
 
 export default function AuthPage() {
   const navigate = useNavigate()
@@ -174,17 +175,22 @@ export default function AuthPage() {
 
             {/* OAuth Buttons */}
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                disabled={oauthLoading || isSubmitting || loading}
-                className="w-full group relative overflow-hidden rounded-2xl p-3.5 transition-all duration-300 bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <div className="flex items-center justify-center gap-3">
-                  <Chrome size={20} className="text-[#4285F4]" />
-                  <span className="text-white font-semibold text-sm">Continue with Google</span>
-                </div>
-              </button>
+              <GoogleOneTap
+                onSuccess={() => navigate(returnTo, { replace: true })}
+                fallback={(
+                  <button
+                    type="button"
+                    onClick={handleGoogleLogin}
+                    disabled={oauthLoading || isSubmitting || loading}
+                    className="w-full group relative overflow-hidden rounded-2xl p-3.5 transition-all duration-300 bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <div className="flex items-center justify-center gap-3">
+                      <Chrome size={20} className="text-[#4285F4]" />
+                      <span className="text-white font-semibold text-sm">Continue with Google</span>
+                    </div>
+                  </button>
+                )}
+              />
 
               <button
                 type="button"

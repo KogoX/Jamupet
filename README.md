@@ -30,6 +30,16 @@ npm install
 npm run dev
 ```
 
+## Google sign-in and One Tap
+
+Google One Tap uses Google Identity Services to return an ID token, which is exchanged directly for a Supabase session. It does not need Google API scopes or the OAuth implicit grant. To enable it:
+
+1. Create a Google OAuth **Web application** client in Google Cloud Console and add the app's local and production hostnames as authorized JavaScript origins.
+2. Enable the Google provider in Supabase Authentication and configure it with that OAuth client ID and client secret. Add the Supabase callback URL shown in the provider settings to the Google client's authorized redirect URIs.
+3. Set `VITE_GOOGLE_CLIENT_ID` to the same Google client ID in the Vite environment, then restart/redeploy the app.
+
+The Google button is rendered as a fallback whenever browser settings suppress the One Tap prompt. If the Google client ID is not configured in Vite, the app keeps its existing Supabase OAuth redirect sign-in button.
+
 ## Build
 
 ```bash
