@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendBookingPaymentConfirmation } from "../_shared/booking-confirmation-email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -59,7 +60,7 @@ serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceRoleKey);
     const { data: payment, error: paymentError } = await admin
       .from("payments")
-      .select("id, booking_id, payment_stage, payment_method")
+      .select("id, booking_id, payment_stage, payment_method, reference")
       .or(
         `checkout_request_id.eq.${checkoutRequestId},merchant_request_id.eq.${merchantRequestId}`
       )
@@ -97,6 +98,7 @@ serve(async (req) => {
 
     if (isSuccess) {
       const bookingUpdate = {
+        status: "confirmed",
         payment_status: payment.payment_stage === "final" ? "paid" : "reservation_paid",
         payment_method: payment.payment_method || "mpesa",
         payment_reference: receiptNumber?.toString() || null,
@@ -114,6 +116,30 @@ serve(async (req) => {
           status: 500,
           headers: corsHeaders
         });
+      }
+
+      try {
+        const { data: booking, error: bookingEmailError } = await admin
+          .from("bookings")
+          .select("id, user_id, pickup_location, destination_location, booking_date, pickup_time, passengers, vehicle_type, flight_number, service_category")
+          .eq("id", payment.booking_id)
+          .maybeSingle();
+        if (bookingEmailError || !booking) throw bookingEmailError || new Error("Booking not found for confirmation email");
+
+        const { data: authUser, error: authUserError } = await admin.auth.admin.getUserById(booking.user_id);
+        if (authUserError || !authUser?.user) throw authUserError || new Error("Booking user not found");
+
+        await sendBookingPaymentConfirmation({
+          booking,
+          customerEmail: authUser.user.email || "",
+          customerName: authUser.user.user_metadata?.full_name || authUser.user.user_metadata?.name,
+          paymentStage: payment.payment_stage || "reservation",
+          paymentMethod: "M-Pesa",
+          amountCents: amount ? Math.round(Number(amount) * 100) : 0,
+          reference: String(receiptNumber || payment.reference || checkoutRequestId)
+        });
+      } catch (emailError) {
+        console.error("Verified M-Pesa payment confirmation email failed:", emailError);
       }
     }
 

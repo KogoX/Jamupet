@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendBookingPaymentConfirmation } from "../_shared/booking-confirmation-email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -111,7 +112,7 @@ serve(async (req) => {
 
     const { data: booking, error: bookingError } = await admin
       .from("bookings")
-      .select("id, user_id")
+      .select("id, user_id, pickup_location, destination_location, booking_date, pickup_time, passengers, vehicle_type, flight_number, service_category")
       .eq("id", bookingId)
       .eq("user_id", userId)
       .maybeSingle();
@@ -125,7 +126,7 @@ serve(async (req) => {
 
     let paymentQuery = admin
       .from("payments")
-      .select("id, payment_stage, payment_method, checkout_request_id, status")
+      .select("id, payment_stage, payment_method, checkout_request_id, status, amount")
       .eq("booking_id", bookingId)
       .eq("payment_method", "mpesa")
       .order("created_at", { ascending: false })
@@ -229,6 +230,20 @@ serve(async (req) => {
         status: 500,
         headers: corsHeaders
       });
+    }
+
+    try {
+      await sendBookingPaymentConfirmation({
+        booking,
+        customerEmail: userData.user.email || "",
+        customerName: userData.user.user_metadata?.full_name || userData.user.user_metadata?.name,
+        paymentStage: stage,
+        paymentMethod: "M-Pesa",
+        amountCents: Number(payment.amount || 0),
+        reference: receipt
+      });
+    } catch (emailError) {
+      console.error("Manually verified M-Pesa confirmation email failed:", emailError);
     }
 
     return new Response(

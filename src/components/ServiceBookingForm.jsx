@@ -5,7 +5,6 @@ import BookingMap from "./BookingMap";
 import { useDatabase } from "../hooks/useDatabase";
 import { useAuthContext } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
-import { sendBookingEmail } from "../lib/emailService";
 import {
   calculateTripPricing,
   createPaymentReference,
@@ -1226,33 +1225,12 @@ Thank you for booking with us!
             );
             setPaymentFeedback({
               type: "success",
-              message:
-                verifyResult?.message ||
-                `Payment verified successfully. Reference: ${reference}.`
+              message: verifyResult?.emailSent === false
+                ? `Payment verified successfully, but the confirmation email could not be sent. Please check your account email or contact support. Reference: ${reference}.`
+                : verifyResult?.message || `Payment verified successfully. Reference: ${reference}.`
             });
             setBookingStep(3);
 
-            if (paymentStage === "reservation") {
-              try {
-                await sendBookingEmail({
-                  bookingId: activeBooking.id,
-                  userEmail: user.email,
-                  userName: user.user_metadata?.full_name || user.email,
-                  pickupLocation: activeBooking.pickupLocation,
-                  destinationLocation: activeBooking.destinationLocation,
-                  pickupDate: activeBooking.date,
-                  pickupTime: activeBooking.time,
-                  passengers: activeBooking.passengers,
-                  vehicleType: activeBooking.vehicleType,
-                  flightNumber: activeBooking.flightNumber || undefined,
-                  serviceType: `${activeBooking.service} (Reserved & Paid)`,
-                  reservationNotice:
-                    "Reservation confirmed. You can cancel your reservation within 24 hours from payment time."
-                });
-              } catch (emailErr) {
-                console.error("Reservation email sending error:", emailErr);
-              }
-            }
           } catch (verifyErr) {
             await supabase
               .from("payments")

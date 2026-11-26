@@ -40,6 +40,10 @@ Google One Tap uses Google Identity Services to return an ID token, which is exc
 
 The Google button is rendered as a fallback whenever browser settings suppress the One Tap prompt. If the Google client ID is not configured in Vite, the app keeps its existing Supabase OAuth redirect sign-in button.
 
+## Booking payment confirmation emails
+
+Paid booking confirmations are sent server-side after Paystack or M-Pesa payment verification. Configure `RESEND_API_KEY` as a Supabase Edge Function secret, verify `jamupettransit.com` in Resend, and ensure the `booking@jamupettransit.com` sender is authorized. Deploy the `verify-payment`, `mpesa-stk-callback`, and `mpesa-verify-receipt` Edge Functions after changing their code. Email delivery failures are logged and do not reverse a verified payment; the Paystack flow also reports when the email could not be sent.
+
 ## Build
 
 ```bash

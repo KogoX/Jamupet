@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendBookingPaymentConfirmation } from "../_shared/booking-confirmation-email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -122,7 +123,7 @@ serve(async (req) => {
 
     const { data: booking, error: bookingFetchError } = await supabaseAdmin
       .from("bookings")
-      .select("id, user_id")
+      .select("id, user_id, pickup_location, destination_location, booking_date, pickup_time, passengers, vehicle_type, flight_number, service_category")
       .eq("id", bookingId)
       .eq("user_id", userId)
       .maybeSingle();
@@ -188,6 +189,22 @@ serve(async (req) => {
       );
     }
 
+    let emailSent = false;
+    try {
+      await sendBookingPaymentConfirmation({
+        booking,
+        customerEmail: userData.user.email || "",
+        customerName: userData.user.user_metadata?.full_name || userData.user.user_metadata?.name,
+        paymentStage,
+        paymentMethod: "Paystack",
+        amountCents: paidAmount,
+        reference
+      });
+      emailSent = true;
+    } catch (emailError) {
+      console.error("Verified Paystack payment confirmation email failed:", emailError);
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -196,7 +213,8 @@ serve(async (req) => {
             ? "Final trip payment verified successfully."
             : "Reservation payment verified successfully.",
         reference,
-        bookingId
+        bookingId,
+        emailSent
       }),
       { status: 200, headers: corsHeaders }
     );

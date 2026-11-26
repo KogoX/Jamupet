@@ -5,7 +5,7 @@ export const sendBookingEmail = async (emailData) => {
     console.log("📧 Sending booking email via Resend...", emailData);
 
     // Call Supabase edge function
-    const { data, error } = await supabase.functions.invoke("send-booking-email", {
+    const { data, error } = await supabase.functions.invoke("notify", {
       body: emailData,
     });
 

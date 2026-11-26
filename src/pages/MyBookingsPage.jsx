@@ -10,7 +10,6 @@ import {
 } from "../lib/paystack";
 import { verifyPaymentServerSide } from "../lib/paymentVerification";
 import { initiateMpesaStkPush, verifyMpesaReceipt } from "../lib/mpesa";
-import { sendBookingEmail } from "../lib/emailService";
 import {
   getCompletedPaymentStatus,
   hasPaidReservation,
@@ -441,43 +440,27 @@ export default function MyBookingsPage() {
 	            );
 	            setActionMessage({ type: "success", message: "Reservation paid successfully. Your expedition booking is confirmed." });
 
-	            try {
-	              await sendBookingEmail({
-	                bookingId: booking.id,
-	                userEmail: user.email,
-	                userName: user.user_metadata?.full_name || user.email,
-	                pickupLocation: booking.pickup_location,
-	                destinationLocation: booking.destination_location,
-	                pickupDate: booking.booking_date,
-	                pickupTime: booking.pickup_time,
-	                passengers: booking.passengers,
-	                vehicleType: booking.vehicle_type,
-	                serviceType: `${booking.service_category || "Trip"} (Reserved & Paid)`
-	              });
-	            } catch (emailErr) {
-	              console.error("Reservation confirmation email failed:", emailErr);
-	            }
 	          } catch (err) {
 	            setActionMessage({ type: "error", message: `Reservation payment completed but verification failed: ${err.message}` });
 	          } finally {
 	            setProcessingReservationBookingId(null);
-	          }
-	        },
-	        onCancel: async () => {
-	          await supabase
-	            .from("payments")
-	            .update({ status: "cancelled", updated_at: new Date().toISOString() })
-	            .eq("reference", reference)
-	            .eq("user_id", user.id);
-	          setActionMessage({ type: "error", message: "Reservation payment was cancelled." });
-	          setProcessingReservationBookingId(null);
-	        }
-	      });
-	    } catch (err) {
-	      setActionMessage({ type: "error", message: `Unable to start reservation payment: ${err.message}` });
-	      setProcessingReservationBookingId(null);
-	    }
-	  };
+            }
+          },
+          onCancel: async () => {
+            await supabase
+              .from("payments")
+              .update({ status: "cancelled", updated_at: new Date().toISOString() })
+              .eq("reference", reference)
+              .eq("user_id", user.id);
+            setActionMessage({ type: "error", message: "Reservation payment was cancelled." });
+            setProcessingReservationBookingId(null);
+          }
+        });
+      } catch (err) {
+        setActionMessage({ type: "error", message: `Unable to start reservation payment: ${err.message}` });
+        setProcessingReservationBookingId(null);
+      }
+    };
 
 	  const processFinalPayment = async (booking, method = "paystack") => {
     const totalPrice = Number(booking.total_price || 0);
@@ -579,22 +562,6 @@ export default function MyBookingsPage() {
               message: "Trip confirmed and final payment completed successfully."
             });
 
-            try {
-              await sendBookingEmail({
-                bookingId: booking.id,
-                userEmail: user.email,
-                userName: user.user_metadata?.full_name || user.email,
-                pickupLocation: booking.pickup_location,
-                destinationLocation: booking.destination_location,
-                pickupDate: booking.booking_date,
-                pickupTime: booking.pickup_time,
-                passengers: booking.passengers,
-                vehicleType: booking.vehicle_type,
-                serviceType: `${booking.service_category || "Trip"} (Fully Paid & Confirmed)`
-              });
-            } catch (emailErr) {
-              console.error("Final payment confirmation email failed:", emailErr);
-            }
           } catch (err) {
             setActionMessage({ type: "error", message: `Final payment completed but verification failed: ${err.message}` });
           } finally {
