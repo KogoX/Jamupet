@@ -148,12 +148,9 @@ export default function Footer() {
                   <Phone size={18} className="group-hover:text-[#C5A059] text-gray-500 transition-colors" />
                   <span>+254 705 416 781</span>
                 </li>
-                <li 
-                  onClick={() => window.location.href = 'mailto:jamupetlogistics@gmail.com'}
-                  className="flex items-center gap-3 text-gray-400 text-sm hover:text-[#C5A059] transition-colors cursor-pointer group"
-                >
+                <li className="flex items-center gap-3 text-gray-400 text-sm hover:text-[#C5A059] transition-colors group">
                   <Mail size={18} className="group-hover:text-[#C5A059] text-gray-500 transition-colors" />
-                  <span>support@jamupettransit.com</span>
+                  <Link to="/support" className="hover:underline">Contact support</Link>
                 </li>
               </ul>
             </div>

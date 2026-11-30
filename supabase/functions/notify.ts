@@ -120,7 +120,7 @@ serve(async (req: Request) => {
 
           <div style="margin-top:12px; display:flex; gap:8px;">
             <a href="https://jamupettransit.com/bookings" style="background:#B35A38; color:#fff; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:14px;">Manage booking</a>
-            <a href="mailto:support@jamupettransit.com" style="border:1px solid #ddd; color:#333; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:14px; display:flex; gap:8px; align-items:center;">
+            <a href="https://jamupettransit.com/support" style="border:1px solid #ddd; color:#333; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:14px; display:flex; gap:8px; align-items:center;">
               ${svgIcon.support}
               Support
             </a>

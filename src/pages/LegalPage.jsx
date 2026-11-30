@@ -1,9 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import SEO from "../components/SEO";
-
-const email = "support@jamupettransit.com";
 
 function Section({ title, children }) {
   return (
@@ -16,9 +14,7 @@ function Section({ title, children }) {
 
 function Contact() {
   return (
-    <a href={`mailto:${email}`} className="inline-flex items-center gap-2 font-semibold text-[#9b512f] underline decoration-[#9b512f]/40 underline-offset-4 hover:text-[#71391f]">
-      <Mail size={16} /> {email}
-    </a>
+    <Link to="/support" className="font-semibold text-[#9b512f] underline decoration-[#9b512f]/40 underline-offset-4 hover:text-[#71391f}">Contact support</Link>
   );
 }
 

@@ -40,6 +40,7 @@ import Analytics from "./pages/admin/Analytics";
 import AgentHome from "./pages/admin/AgentHome";
 import DriverTrips from "./pages/admin/DriverTrips";
 import LegalPage from "./pages/LegalPage";
+import SupportPage from "./pages/SupportPage";
 import { ProtectedAdminRoute } from "./pages/admin/ProtectedAdminRoute";
 
 // Added Accessibility Widget Import
@@ -136,6 +137,7 @@ function AppContent({ isLoading }) {
           <Route path="/settings" element={<AccountSettingsPage />} />
           <Route path="/privacy" element={<LegalPage type="privacy" />} />
           <Route path="/terms" element={<LegalPage type="terms" />} />
+          <Route path="/support" element={<SupportPage />} />
 
           {/* ADMIN ROUTES */}
           <Route path="/admin/login" element={<AdminLogin />} />
