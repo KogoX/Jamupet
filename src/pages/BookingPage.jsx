@@ -96,9 +96,8 @@ export default function BookingPage() {
   return (
     <div className="bg-[#FDFCFB] min-h-screen relative font-sans selection:bg-[#C5A059] selection:text-white pb-32">
       <SEO 
-        title="Book VIP Transport | Airport Transfers Nairobi"
-        description="Book your luxury airport transfer, intercity ride, or custom expedition online with Jamupet Transit. Reliable VIP transportation services in Kenya."
-        keywords="book airport transfer Nairobi, VIP transport booking, hire executive car Kenya, book chauffeur Nairobi"
+        title="Book a Nairobi Airport Transfer"
+        description="Book a JKIA airport transfer, Nairobi hotel pickup, chauffeur-driven car hire, or private intercity ride across Kenya with Jamupet Transit."
         canonical="https://jamupettransit.com/booking"
       />
       
@@ -111,7 +110,7 @@ export default function BookingPage() {
           onBack={handleBackToSelector}
         />
       ) : (
-        <ServiceSelector onSelectService={handleServiceSelect} />
+        <ServiceSelector onSelectService={handleServiceSelect} headingTag="h1" />
       )}
     </div>
   );

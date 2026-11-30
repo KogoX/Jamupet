@@ -4,8 +4,8 @@ import { Helmet } from 'react-helmet-async';
 export default function SEO({ 
   title, 
   description, 
-  keywords, 
   canonical, 
+  noindex = false,
   ogImage = 'https://jamupettransit.com/cars.jpg',
   ogType = 'website',
   twitterHandle = '@JamupetTransit'
@@ -34,7 +34,11 @@ export default function SEO({
       {/* Standard metadata tags */}
       <title>{htmlTitle}</title>
       <meta name="description" content={description} />
-      {keywords && <meta name="keywords" content={keywords} />}
+      <meta
+        name="keywords"
+        content="top chauffeur services in Kenya, top chauffeur services in Nairobi, chauffeur service Kenya, chauffeur service Nairobi, private chauffeur Nairobi, private driver Kenya, car hire with driver Nairobi, executive car hire Kenya, luxury chauffeur Kenya, Nairobi airport transfers, JKIA airport transfer, airport pickup Nairobi, hotel transfers Nairobi, corporate transport Kenya, private safari transfers Kenya, intercity transfers Kenya, Jamupet Transit"
+      />
+      {noindex && <meta name="robots" content="noindex, nofollow" />}
       
       {/* Canonical Link */}
       {canonical && <link rel="canonical" href={canonical} />}
@@ -54,43 +58,44 @@ export default function SEO({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
       
-      {/* Structured Data (JSON-LD) for Image SEO and Brand Association */}
-      <script type="application/ld+json">
-        {JSON.stringify({
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              "@id": "https://jamupettransit.com/#organization",
-              "name": "Jamupet Transit",
-              "url": "https://jamupettransit.com",
-              "logo": "https://jamupettransit.com/assets/logo.png",
-              "image": [
-                "https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
-                "https://jamupettransit.com/assets/luxury-suv-chauffeur-kenya.webp",
-                "https://jamupettransit.com/assets/custom-safari-tour-van-kenya.webp",
-                "https://jamupettransit.com/assets/luggage-loaded.webp",
-                "https://jamupettransit.com/assets/maasaimara.webp",
-                "https://jamupettransit.com/assets/naivasha.webp",
-                "https://jamupettransit.com/assets/roadtrips.webp"
-              ]
-            },
-            {
-              "@type": "LocalBusiness",
-              "@id": "https://jamupettransit.com/#localBusiness",
-              "name": "Jamupet Transit",
-              "image": "https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
-              "url": "https://jamupettransit.com",
-              "telephone": "+254712345678", // Consider updating with real number
-              "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Nairobi",
-                "addressCountry": "KE"
+      {!noindex && (
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": "https://jamupettransit.com/#organization",
+                "name": "Jamupet Transit",
+                "url": "https://jamupettransit.com",
+                "logo": "https://jamupettransit.com/jts-logoo.webp",
+                "image": [
+                  "https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
+                  "https://jamupettransit.com/assets/luxury-suv-chauffeur-kenya.webp",
+                  "https://jamupettransit.com/assets/custom-safari-tour-van-kenya.webp",
+                  "https://jamupettransit.com/assets/luggage-loaded.webp",
+                  "https://jamupettransit.com/assets/maasaimara.webp",
+                  "https://jamupettransit.com/assets/naivasha.webp",
+                  "https://jamupettransit.com/assets/roadtrips.webp"
+                ]
+              },
+              {
+                "@type": "LocalBusiness",
+                "@id": "https://jamupettransit.com/#localBusiness",
+                "name": "Jamupet Transit",
+                "image": "https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
+                "url": "https://jamupettransit.com",
+                "telephone": "+254722413102",
+                "address": {
+                  "@type": "PostalAddress",
+                  "addressLocality": "Nairobi",
+                  "addressCountry": "KE"
+                }
               }
-            }
-          ]
-        })}
-      </script>
+            ]
+          })}
+        </script>
+      )}
     </Helmet>
   );
 }

@@ -53,17 +53,19 @@ const SERVICES = [
   }
 ];
 
-export default function ServiceSelector({ onSelectService }) {
+export default function ServiceSelector({ onSelectService, headingTag = "h2" }) {
+  const Heading = headingTag;
+
   return (
     <div className="min-h-screen bg-white pt-24 sm:pt-28 md:pt-32 pb-14 sm:pb-20">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
         {/* Header */}
         <div className="booking-portal-enter text-center mb-10 sm:mb-16">
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-4 leading-tight">
-            Choose Your <span className="text-[#C5A059]">Service</span>
-          </h2>
+          <Heading className="text-3xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-4 leading-tight">
+            Book a Private Ride <span className="text-[#C5A059]">Across Kenya</span>
+          </Heading>
           <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
-            Select a service to get started with your booking today
+            Book a Nairobi airport transfer, hotel pickup, chauffeur-driven car hire, intercity ride, or custom safari expedition.
           </p>
         </div>
 

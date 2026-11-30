@@ -49,3 +49,7 @@ Paid booking confirmations are sent server-side after Paystack or M-Pesa payment
 ```bash
 npm run build
 ```
+
+## Search indexing
+
+See [docs/google-search-console.md](docs/google-search-console.md) for the page keyword map, sitemap and image indexing, and Google Search Console workflow.

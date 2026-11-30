@@ -34,9 +34,8 @@ export default function Destinations() {
   return (
     <div className="pt-32 pb-32 bg-[#FDFCFB] min-h-screen text-gray-900">
       <SEO 
-        title="Luxury Transport Kenya | Expedition Destinations & Transfers"
-        description="Discover Kenya's premium expedition destinations like Maasai Mara, Amboseli, and Tsavo with Jamupet Transit's luxury travel and executive car rental packages."
-        keywords="luxury expedition transport Kenya, VIP airport transfers Nairobi, executive car hire Kenya, Maasai Mara transport"
+        title="Private Transfers Across Kenya"
+        description="Arrange a private transfer from Nairobi to Maasai Mara, Amboseli, or Tsavo, or request airport pickup at JKIA, Wilson, Moi International, or Diani."
         canonical="https://jamupettransit.com/destinations"
       />
       <BackButton />
@@ -47,11 +46,10 @@ export default function Destinations() {
             <span className="text-[#B35A38] font-bold tracking-[.3em] uppercase text-[10px]">Where We Go</span>
           </div>
           <h1 className="text-5xl md:text-7xl font-serif font-bold mb-6 text-gray-900">
-            Our <span className="italic font-light text-[#C5A059]">Coverage.</span>
+            Private Transfers <span className="italic font-light text-[#C5A059]">Across Kenya.</span>
           </h1>
           <p className="text-lg text-gray-500 max-w-2xl font-light border-l border-[#C5A059]/30 pl-6">
-            From the bustling streets of Nairobi to the serene horizons of the coast, 
-            our elite fleet is stationed across the country to ensure your journey is seamless.
+            Book a private transfer from Nairobi to Maasai Mara, Amboseli, or Tsavo, or arrange an airport pickup at JKIA, Wilson, Moi International, or Diani Airport.
           </p>
         </div>
 

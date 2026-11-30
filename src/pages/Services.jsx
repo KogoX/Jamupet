@@ -47,9 +47,8 @@ export default function Services() {
   return (
     <div className="bg-[#FDFCFB] min-h-screen text-gray-900 selection:bg-[#C5A059] selection:text-white">
       <SEO 
-        title="Executive Car Rental Nairobi | Luxury Transport Kenya"
-        description="Explore premium transport solutions including VIP airport transfers, executive car rentals, and B2B fleet management in Nairobi, Kenya."
-        keywords="executive car rental Nairobi, luxury transport Kenya, chauffeur services Nairobi, premium airport shuttle service"
+        title="Nairobi Airport Transfers"
+        description="Book a JKIA airport transfer, Nairobi hotel pickup, or executive car hire with a driver for corporate travel, private day hire, and trips across Kenya."
         canonical="https://jamupettransit.com/services"
       />
       <BackButton />
@@ -90,7 +89,7 @@ export default function Services() {
         <div className="absolute inset-0 z-0">
           <img 
             src="/assets/nairobi-luxury-hotel-transfers.webp" 
-            alt="Luxury Services" 
+            alt="Nairobi hotel transfer with a private chauffeur"
             className="w-full h-full object-cover opacity-30 grayscale scale-105"
             onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=1920"; }}
           />
@@ -104,11 +103,11 @@ export default function Services() {
               Redefining Kenyan Hospitality
             </span>
             <h1 className="text-5xl md:text-7xl font-bold font-serif leading-[1.1] text-gray-900">
-              Our <span className="text-[#C5A059] italic font-light">Solutions.</span>
+              Nairobi Airport <span className="text-[#C5A059] italic font-light">Transfers.</span>
             </h1>
           </div>
           <p className="text-gray-600 text-base md:text-lg font-light max-w-sm border-l-2 border-[#C5A059]/30 pl-6 mb-2">
-            Professional logistics for the discerning traveler,<strong> explorer</strong>, and elite property partner.
+            Book a JKIA airport transfer, private driver in Nairobi, or chauffeur-driven car hire for hotel, business, and Kenya travel.
           </p>
         </div>
       </section>

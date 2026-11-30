@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { X, LogIn, UserPlus, Ghost, Chrome, Facebook, Mail, Lock, User, AlertCircle, Loader, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import GoogleOneTap from "./GoogleOneTap";
 
@@ -482,7 +482,7 @@ export default function LoginModal({ isOpen, onClose }) {
           <div className="mt-6 pt-4 border-t border-white/10">
             <p className="text-white/40 text-[11px] text-center">
               We're committed to protecting your privacy.{" "}
-              <a href="#" className="text-[#C5A059] hover:underline">Privacy Policy</a>
+              <Link to="/privacy" className="text-[#C5A059] hover:underline">Privacy Policy</Link>
             </p>
           </div>
 

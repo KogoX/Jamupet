@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader, Mail, Lock, User, Chrome, Facebook } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import GoogleOneTap from '../components/GoogleOneTap'
@@ -369,7 +369,7 @@ export default function AuthPage() {
         {/* Footer */}
         <div className="text-center mt-8">
           <p className="text-white text-sm opacity-50">
-            By continuing, you agree to our Terms of Service and Privacy Policy
+            By continuing, you agree to our <Link to="/terms" className="underline hover:text-[#C5A059]">Terms of Service</Link> and <Link to="/privacy" className="underline hover:text-[#C5A059]">Privacy Policy</Link>
           </p>
         </div>
       </div>

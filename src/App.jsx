@@ -39,6 +39,7 @@ import AgentsManagement from "./pages/admin/AgentsManagement";
 import Analytics from "./pages/admin/Analytics";
 import AgentHome from "./pages/admin/AgentHome";
 import DriverTrips from "./pages/admin/DriverTrips";
+import LegalPage from "./pages/LegalPage";
 import { ProtectedAdminRoute } from "./pages/admin/ProtectedAdminRoute";
 
 // Added Accessibility Widget Import
@@ -65,9 +66,30 @@ function AppContent({ isLoading }) {
     location.pathname.startsWith('/admin') ||
     location.pathname === '/agent' ||
     location.pathname === '/driver';
+  const noindexPrefixes = [
+    '/admin',
+    '/agent',
+    '/driver',
+    '/auth',
+    '/reset-password',
+    '/bookings',
+    '/profile',
+    '/settings',
+  ];
+  const isNoindexRoute = noindexPrefixes.some(
+    (prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`)
+  );
 
   return (
     <div className={isLoading ? "h-screen overflow-hidden" : ""}>
+      {isNoindexRoute && (
+        <SEO
+          title="Account access"
+          description="Sign in to manage your Jamupet Transit account."
+          canonical={`https://jamupettransit.com${location.pathname}`}
+          noindex
+        />
+      )}
       
       {/* GLOBAL PUBLIC COMPONENTS
         The Navbar and Accessibility Widget are placed here so they 
@@ -87,9 +109,8 @@ function AppContent({ isLoading }) {
           <Route path="/" element={
             <>
               <SEO 
-                title="Luxury Transport Kenya | Executive Car Rental Nairobi"
-                description="Experience seamless, reliable luxury transport in Kenya. From JKIA airport transfers to Maasai Mara expeditions, Jamupet Transit offers executive chauffeur services."
-                keywords="luxury transport Kenya, executive car rental Nairobi, VIP airport transfers, chauffeur services Nairobi, premium car hire"
+                title="Top Chauffeur Services in Kenya & Nairobi"
+                description="Discover premium chauffeur services in Nairobi and across Kenya. Book a JKIA airport transfer, private driver, executive car hire, hotel pickup, or safari transfer with Jamupet Transit."
                 canonical="https://jamupettransit.com/"
               />
               <Hero />
@@ -113,6 +134,8 @@ function AppContent({ isLoading }) {
           <Route path="/bookings" element={<MyBookingsPage />} />
           <Route path="/profile" element={<ProfileSettingsPage />} />
           <Route path="/settings" element={<AccountSettingsPage />} />
+          <Route path="/privacy" element={<LegalPage type="privacy" />} />
+          <Route path="/terms" element={<LegalPage type="terms" />} />
 
           {/* ADMIN ROUTES */}
           <Route path="/admin/login" element={<AdminLogin />} />

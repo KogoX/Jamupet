@@ -29,18 +29,16 @@ export default function Hero() {
           
           {/* DYNAMIC TYPING TITLE */}
           <h1 className="text-gray-900 font-serif text-5xl md:text-[75px] leading-[1.1] mb-6 min-h-[120px] md:min-h-[180px]">
-            Premium Journeys. <br />
+            Private Transport Across Kenya. <br />
             <span className="italic font-light text-[#C5A059]">
               <Typewriter
                 options={{
                   strings: [
-                    'Exceptional Service.',
-                    'Airport Transfers.',
+                    'Nairobi Airport Transfers.',
+                    'JKIA Airport Pickups.',
+                    'Private Chauffeur Hire.',
                     'Hotel Transfers.',
-                    'Executive Chauffeurs.',
-                    'Expedition Experiences.',
-                    'Travel with Confidence.',
-                    'Book Now.'
+                    'Safari Transfers.'
                   ],
                   autoStart: true,
                   loop: true,
@@ -59,8 +57,7 @@ export default function Hero() {
           </div>
 
           <p className="text-gray-600 text-base md:text-lg mb-10 max-w-md font-light leading-relaxed">
-            Experience seamless, reliable and discreet transport tailored to your world. 
-            From Nairobi to the Mara, we move you with class.
+            Book a Nairobi airport transfer, chauffeur-driven car hire, or a private driver for hotel, business, and safari travel across Kenya.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">

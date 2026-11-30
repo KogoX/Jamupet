@@ -42,9 +42,8 @@ export default function AboutPage() {
     // Base background is a very soft, warm pearl white (#FDFCFB) to match the gold branding
     <div className="bg-[#FDFCFB] min-h-screen text-gray-900 font-sans selection:bg-[#C5A059] selection:text-white overflow-hidden">
       <SEO 
-        title="About Us | Premium Chauffeur Services Nairobi"
-        description="Learn about Jamupet Transit's commitment to premium, reliable, and discreet luxury transportation services in Kenya. Experienced VIP chauffeurs."
-        keywords="chauffeur services Nairobi, professional drivers Kenya, VIP transportation services Kenya, luxury transport"
+        title="Private Chauffeur Services in Kenya"
+        description="Meet Jamupet Transit, a Nairobi-based chauffeur and private-driver service for airport pickups, hotel transfers, business travel, and journeys across Kenya."
         canonical="https://jamupettransit.com/about"
       />
       <BackButton />
@@ -54,7 +53,7 @@ export default function AboutPage() {
         <div className="absolute inset-0 z-0">
           <img 
             src="/assets/jkia-airport-transfer-nairobi.webp" 
-            alt="Nairobi Skyline" 
+            alt="JKIA airport transfer in Nairobi"
             className="w-full h-full object-cover opacity-15 grayscale scale-105"
             onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?q=80&w=1920"; }}
           />
@@ -75,7 +74,7 @@ export default function AboutPage() {
             <span className="italic text-[#C5A059] font-light">Integrity.</span>
           </h1>
           <p className="max-w-xl text-gray-600 font-light text-base md:text-xl leading-relaxed border-l-2 border-gray-300 pl-6">
-            From Nairobi's corporate hub to the untamed wild, we provide the absolute gold standard in East African chauffeur services.
+            From JKIA airport pickups and Nairobi hotel transfers to hiring a private driver in Kenya, our local team makes every chauffeured journey comfortable and reliable.
           </p>
         </div>
       </section>

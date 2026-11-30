@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { 
   Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Twitter, 
@@ -153,7 +153,7 @@ export default function Footer() {
                   className="flex items-center gap-3 text-gray-400 text-sm hover:text-[#C5A059] transition-colors cursor-pointer group"
                 >
                   <Mail size={18} className="group-hover:text-[#C5A059] text-gray-500 transition-colors" />
-                  <span>jamupetlogistics@gmail.com</span>
+                  <span>support@jamupettransit.com</span>
                 </li>
               </ul>
             </div>
@@ -181,8 +181,8 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 text-xs text-gray-500 font-light gap-4">
             <p>© {new Date().getFullYear()} Jamupet Transit Solutions. All rights reserved.</p>
             <div className="flex gap-6">
-              <span className="hover:text-white cursor-pointer transition-colors">Privacy Policy</span>
-              <span className="hover:text-white cursor-pointer transition-colors">Terms of Service</span>
+              <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+              <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
               <span onClick={() => navigate("/about#careers")} className="hover:text-[#C5A059] cursor-pointer transition-colors font-bold">Driver Portal</span>
             </div>
           </div>
