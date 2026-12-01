@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, BookOpen, Settings, User, ChevronDown } from "lucide-react";
+import { LogOut, User, ChevronDown } from "lucide-react";
 import { useAuthContext } from "../context/AuthContext";
 
 export default function UserProfile() {
@@ -43,25 +43,7 @@ export default function UserProfile() {
       {/* Dropdown Menu */}
       {isOpen && (
         <div className="absolute right-0 mt-2 w-56 bg-black/95 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl z-[4000] overflow-hidden animate-in fade-in zoom-in duration-200">
-          {/* Header */}
-          <div className="p-4 border-b border-white/10 bg-gradient-to-r from-[#B35A38]/10 to-[#C5A059]/10">
-            <p className="text-white font-semibold text-sm">{userName}</p>
-            <p className="text-white/60 text-xs">{user.email}</p>
-          </div>
-
-          {/* Menu Items */}
           <div className="py-2">
-            <button
-              onClick={() => {
-                navigate("/bookings");
-                setIsOpen(false);
-              }}
-              className="w-full px-4 py-3 flex items-center gap-3 text-white/80 hover:text-white hover:bg-white/10 transition-all text-sm"
-            >
-              <BookOpen size={16} className="text-[#C5A059]" />
-              <span>My Bookings</span>
-            </button>
-
             <button
               onClick={() => {
                 navigate("/profile");
@@ -70,18 +52,7 @@ export default function UserProfile() {
               className="w-full px-4 py-3 flex items-center gap-3 text-white/80 hover:text-white hover:bg-white/10 transition-all text-sm"
             >
               <User size={16} className="text-[#C5A059]" />
-              <span>Profile Settings</span>
-            </button>
-
-            <button
-              onClick={() => {
-                navigate("/settings");
-                setIsOpen(false);
-              }}
-              className="w-full px-4 py-3 flex items-center gap-3 text-white/80 hover:text-white hover:bg-white/10 transition-all text-sm"
-            >
-              <Settings size={16} className="text-[#C5A059]" />
-              <span>Account Settings</span>
+              <span>Profile</span>
             </button>
           </div>
 
@@ -92,7 +63,7 @@ export default function UserProfile() {
               className="w-full px-4 py-2.5 flex items-center gap-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all rounded-lg text-sm font-medium"
             >
               <LogOut size={16} />
-              <span>Sign Out</span>
+              <span>Logout</span>
             </button>
           </div>
         </div>

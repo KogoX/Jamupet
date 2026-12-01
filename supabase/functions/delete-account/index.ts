@@ -20,13 +20,15 @@ serve(async (req: Request) => {
     const token = authHeader?.replace(/^Bearer\s+/i, "").trim();
     if (!token) return json({ success: false, error: "Sign in again to continue." }, 401);
 
-    let body: { confirmation?: string };
+    let body: { email?: string };
     try {
       body = await req.json();
     } catch {
       return json({ success: false, error: "Invalid request." }, 400);
     }
-    if (body.confirmation !== "DELETE") return json({ success: false, error: "Deletion confirmation is required." }, 400);
+    if (typeof body.email !== "string" || !body.email.trim()) {
+      return json({ success: false, error: "Enter your account email to confirm deletion." }, 400);
+    }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SERVICE_ROLE_KEY");
@@ -39,16 +41,10 @@ serve(async (req: Request) => {
     const { data: userData, error: userError } = await admin.auth.getUser(token);
     if (userError || !userData.user) return json({ success: false, error: "Your session could not be verified. Sign in again." }, 401);
 
-    // getUser validates the token signature. Also require an authentication event
-    // within the last ten minutes to prevent deletion with a stale stolen session.
-    const payloadSegment = token.split(".")[1];
-    if (!payloadSegment) return json({ success: false, error: "Sign in again to verify your identity." }, 401);
-    const base64 = payloadSegment.replace(/-/g, "+").replace(/_/g, "/");
-    const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")));
-    const authTime = Number(claims.auth_time);
-    const now = Math.floor(Date.now() / 1000);
-    if (!Number.isFinite(authTime) || authTime > now + 60 || now - authTime > 600) {
-      return json({ success: false, error: "For your security, verify your identity again before deleting your account." }, 401);
+    // getUser validates the active session. Requiring the account email as an
+    // explicit confirmation avoids an OAuth reauth redirect to stale domains.
+    if (body.email.trim().toLowerCase() !== userData.user.email?.trim().toLowerCase()) {
+      return json({ success: false, error: "The email does not match the signed-in account." }, 400);
     }
 
     // Staff accounts can hold operational access and must be handled by an

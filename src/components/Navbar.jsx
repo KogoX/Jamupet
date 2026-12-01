@@ -170,26 +170,20 @@ export default function Navbar() {
                         onClick={() => setShowMobileProfile(false)}
                       />
                       <div className="absolute right-0 mt-2 w-52 bg-[#111]/95 backdrop-blur-xl rounded-xl border border-white/15 shadow-2xl z-[3999] overflow-hidden">
-                        <div className="px-4 py-3 border-b border-white/10">
-                          <p className="text-white text-sm font-semibold truncate">
-                            {user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0]}
-                          </p>
-                          <p className="text-white/50 text-xs truncate">{user.email}</p>
-                        </div>
                         <Link
-                          to="/bookings"
+                          to="/profile"
                           onClick={() => setShowMobileProfile(false)}
-                          className="flex items-center gap-2 px-4 py-2.5 text-sm text-white/80 hover:text-white hover:bg-white/8 transition-all"
+                          className="flex items-center gap-2 px-4 py-3 text-sm text-white/80 hover:text-white hover:bg-white/8 transition-all"
                         >
-                          <BookMarked size={14} className="text-[#C5A059]" />
-                          My Bookings
+                          <User size={14} className="text-[#C5A059]" />
+                          Profile
                         </Link>
                         <button
                           onClick={async () => { await authContext.signOut(); setShowMobileProfile(false); navigate('/'); }}
                           className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all border-t border-white/10"
                         >
                           <LogOut size={14} />
-                          Sign Out
+                          Logout
                         </button>
                       </div>
                     </>
