@@ -4,13 +4,11 @@ import { useToast } from './ToastProvider'
 
 let identityScriptPromise
 let activePromptRequest = null
-let promptRequestedWhileLoading = false
 let renderGoogleButton = null
 const queuedGoogleButtonContainers = new Set()
 
 export function promptGoogleOneTap() {
   if (activePromptRequest) activePromptRequest()
-  else promptRequestedWhileLoading = true
 }
 
 export function mountGoogleSignInButton(container) {
@@ -131,26 +129,22 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
         queuedGoogleButtonContainers.forEach((container) => renderGoogleButton?.(container))
         queuedGoogleButtonContainers.clear()
 
-        // The visible Google button remains available when browser settings suppress One Tap.
         const requestPrompt = () => {
           window.google.accounts.id.prompt((notification) => {
-            if (notification?.isNotDisplayed?.()) {
-              const reason = notification.getNotDisplayedReason?.() || 'unknown'
-              window.__jamupetOneTapStatus = { status: 'not-displayed', reason }
-              console.info('[Jamupet Google One Tap] Not displayed:', reason)
-            } else if (notification?.isSkippedMoment?.()) {
-              const reason = notification.getSkippedReason?.() || 'unknown'
-              window.__jamupetOneTapStatus = { status: 'skipped', reason }
-              console.info('[Jamupet Google One Tap] Skipped:', reason)
-            } else if (notification?.isDisplayed?.()) {
-              window.__jamupetOneTapStatus = { status: 'displayed' }
+            if (notification?.isSkippedMoment?.()) {
+              window.__jamupetOneTapStatus = { status: 'skipped' }
+            } else if (notification?.isDismissedMoment?.()) {
+              window.__jamupetOneTapStatus = { status: 'dismissed' }
             }
           })
         }
 
         activePromptRequest = requestPrompt
-        promptRequestedWhileLoading = false
-        requestPrompt()
+        // Render the Google button first, then request One Tap on the next frame.
+        // Google supports showing both experiences on the same page.
+        window.requestAnimationFrame(() => {
+          if (!cancelled) requestPrompt()
+        })
         buttonRef.current.dataset.googleOneTapReady = 'true'
       })
       .catch((err) => {
