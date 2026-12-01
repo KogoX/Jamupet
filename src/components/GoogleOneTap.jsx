@@ -3,6 +3,13 @@ import { supabaseAuth } from '../lib/supabase'
 import { useToast } from './ToastProvider'
 
 let identityScriptPromise
+let activePromptRequest = null
+let promptRequestedWhileLoading = false
+
+export function promptGoogleOneTap() {
+  if (activePromptRequest) activePromptRequest()
+  else promptRequestedWhileLoading = true
+}
 
 function loadGoogleIdentityScript() {
   if (window.google?.accounts?.id) return Promise.resolve()
@@ -76,6 +83,7 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
           auto_select: false,
           cancel_on_tap_outside: true,
           context: 'signin',
+          itp_support: true,
         })
 
         if (!promptOnly) {
@@ -92,7 +100,27 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
         }
 
         // The visible Google button remains available when browser settings suppress One Tap.
-        window.google.accounts.id.prompt()
+        const requestPrompt = () => {
+          window.google.accounts.id.prompt((notification) => {
+            if (notification?.isNotDisplayed?.()) {
+              const reason = notification.getNotDisplayedReason?.() || 'unknown'
+              window.__jamupetOneTapStatus = { status: 'not-displayed', reason }
+              console.info('[Jamupet Google One Tap] Not displayed:', reason)
+            } else if (notification?.isSkippedMoment?.()) {
+              const reason = notification.getSkippedReason?.() || 'unknown'
+              window.__jamupetOneTapStatus = { status: 'skipped', reason }
+              console.info('[Jamupet Google One Tap] Skipped:', reason)
+            } else if (notification?.isDisplayed?.()) {
+              window.__jamupetOneTapStatus = { status: 'displayed' }
+            }
+          })
+        }
+
+        activePromptRequest = requestPrompt
+        const shouldPromptOnLoad = !promptRequestedWhileLoading
+        promptRequestedWhileLoading = false
+        if (shouldPromptOnLoad) requestPrompt()
+        buttonRef.current.dataset.googleOneTapReady = 'true'
       })
       .catch((err) => {
         console.error('Failed to init Google One Tap', err)
@@ -101,7 +129,8 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
 
     return () => {
       cancelled = true
-      window.google?.accounts?.id?.cancel()
+      if (activePromptRequest) activePromptRequest = null
+      if (!promptOnly) window.google?.accounts?.id?.cancel()
     }
   }, [clientId, promptOnly])
 

@@ -105,8 +105,21 @@ function AppContent({ isLoading }) {
             <Navbar />
           </div>
           <AccessibilityWidget />
-          {!authLoading && !user && location.pathname !== "/auth" && location.pathname !== "/auth/callback" && (
-            <GoogleOneTap promptOnly onSuccess={() => {}} />
+          {!authLoading && !user && location.pathname !== "/auth/callback" && (
+            <GoogleOneTap
+              promptOnly
+              onSuccess={() => {
+                const requested = sessionStorage.getItem("auth-return-to")
+                  || new URLSearchParams(location.search).get("returnTo")
+                  || location.state?.from
+                  || (location.pathname === "/auth" ? "/" : location.pathname);
+                sessionStorage.removeItem("auth-return-to");
+                const destination = requested?.startsWith("/") && !requested.startsWith("//")
+                  ? requested
+                  : "/";
+                navigate(destination, { replace: true });
+              }}
+            />
           )}
         </>
       )}

@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader, Mail, Lock, User, Chrome, Apple } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import GoogleOneTap from '../components/GoogleOneTap'
 
 export default function AuthPage() {
   const navigate = useNavigate()
@@ -27,6 +26,7 @@ export default function AuthPage() {
   })
   const [formErrors, setFormErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   const validateForm = () => {
     const errors = {}
@@ -49,6 +49,9 @@ export default function AuthPage() {
       }
       if (formData.password !== formData.confirmPassword) {
         errors.confirmPassword = 'Passwords do not match'
+      }
+      if (!acceptedTerms) {
+        errors.terms = 'Please accept the Terms of Service and Privacy Policy to create an account.'
       }
     }
 
@@ -125,9 +128,9 @@ export default function AuthPage() {
   }
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-[#F4F1EC] px-3 py-6 sm:px-6 sm:py-10 lg:py-12">
-      <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[28px] border border-white/70 bg-white shadow-[0_30px_100px_rgba(23,18,14,0.16)] lg:min-h-[690px] lg:grid-cols-[0.88fr_1.12fr]">
-        <aside className="relative isolate flex min-h-[250px] flex-col justify-between overflow-hidden bg-[#171513] p-7 text-white sm:p-10 lg:min-h-[690px] lg:p-12">
+    <section className="min-h-[calc(100dvh-4.25rem)] bg-[#F4F1EC] px-3 py-3 sm:px-6 sm:py-5">
+      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[24px] border border-white/70 bg-white shadow-[0_24px_72px_rgba(23,18,14,0.14)] lg:min-h-[560px] lg:max-h-[calc(100dvh-6.5rem)] lg:grid-cols-[0.82fr_1.18fr]">
+        <aside className="relative isolate flex min-h-[190px] flex-col justify-between overflow-hidden bg-[#171513] p-5 text-white sm:min-h-[220px] sm:p-7 lg:min-h-[560px] lg:p-9">
           <img src="/assets/executive-sedan-airport-transfer.webp" alt="Executive chauffeur vehicle ready for a Nairobi airport transfer" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#171513] via-[#171513]/65 to-[#171513]/20" />
           <Link to="/" className="inline-flex w-fit items-center gap-3 rounded-full border border-white/15 bg-black/20 px-4 py-2 backdrop-blur-md">
@@ -146,20 +149,20 @@ export default function AuthPage() {
           </div>
         </aside>
 
-        <div className="relative bg-white/90 p-6 backdrop-blur-2xl sm:p-10 lg:px-14 lg:py-12">
+        <div className="relative overflow-y-auto bg-white/90 p-5 backdrop-blur-2xl sm:p-7 lg:px-9 lg:py-7">
 
           {/* Header */}
-          <div className="mb-8">
-            <div className="mb-7 flex gap-7 border-b border-stone-200">
+          <div className="mb-5">
+            <div className="mb-5 flex gap-7 border-b border-stone-200">
               <button type="button" onClick={() => setIsSignUp(false)} className={`relative pb-3 text-sm font-semibold transition ${!isSignUp ? 'text-stone-950 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-[#B35A38]' : 'text-stone-400 hover:text-stone-700'}`}>Log in</button>
               <button type="button" onClick={() => setIsSignUp(true)} className={`relative pb-3 text-sm font-semibold transition ${isSignUp ? 'text-stone-950 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-[#B35A38]' : 'text-stone-400 hover:text-stone-700'}`}>Register</button>
             </div>
             <h1 className="font-serif text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
-            <p className="mt-2 text-sm text-stone-500">{isSignUp ? 'Save your details and arrange your next journey with ease.' : 'Sign in to manage your Jamupet Transit bookings.'}</p>
+            <p className="mt-1.5 text-sm text-stone-500">{isSignUp ? 'Save your details and arrange your next journey with ease.' : 'Sign in to manage your Jamupet Transit bookings.'}</p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             
             {/* OAuth Error Alert */}
             {oauthError && (
@@ -171,22 +174,17 @@ export default function AuthPage() {
 
             {/* OAuth Buttons */}
             <div className="grid grid-cols-2 gap-3">
-              <GoogleOneTap
-                onSuccess={() => navigate(returnTo, { replace: true })}
-                fallback={(
-                  <button
-                    type="button"
-                    onClick={handleGoogleLogin}
-                    disabled={oauthLoading || isSubmitting || loading}
-                    className="w-full group relative overflow-hidden rounded-xl p-3.5 transition-all duration-300 bg-white hover:bg-stone-50 border border-stone-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <div className="flex items-center justify-center gap-3">
-                      <Chrome size={20} className="text-[#4285F4]" />
-                      <span className="text-stone-800 font-semibold text-sm">Continue with Google</span>
-                    </div>
-                  </button>
-                )}
-              />
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={oauthLoading || isSubmitting || loading}
+                className="w-full rounded-xl border border-stone-200 bg-white p-3 transition hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <div className="flex items-center justify-center gap-2">
+                  <Chrome size={19} className="text-[#4285F4]" />
+                  <span className="text-stone-800 font-semibold text-sm">Google</span>
+                </div>
+              </button>
 
               <button
                 type="button"
@@ -201,6 +199,8 @@ export default function AuthPage() {
                 </div>
               </button>
             </div>
+
+            <p className="-mt-1 text-xs leading-5 text-stone-500">When you continue with Google, Jamupet Transit receives your name, email address and profile picture to create or access your account. Read our <Link to="/privacy" className="font-medium text-[#9b512f] underline underline-offset-2">Privacy Policy</Link>.</p>
 
             {/* Divider */}
             <div className="flex items-center gap-4">
@@ -325,10 +325,32 @@ export default function AuthPage() {
               </div>
             )}
 
+            {isSignUp && (
+              <div>
+                <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-stone-600">
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(event) => {
+                      setAcceptedTerms(event.target.checked)
+                      if (formErrors.terms) setFormErrors((previous) => ({ ...previous, terms: null }))
+                    }}
+                    required
+                    className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#B35A38]"
+                    aria-describedby={formErrors.terms ? "terms-error" : undefined}
+                  />
+                  <span>
+                    I agree to the <Link to="/terms" className="font-medium text-stone-800 underline decoration-stone-300 underline-offset-2 hover:text-[#9b512f]">Terms of Service</Link> and acknowledge the <Link to="/privacy" className="font-medium text-stone-800 underline decoration-stone-300 underline-offset-2 hover:text-[#9b512f]">Privacy Policy</Link>.
+                  </span>
+                </label>
+                {formErrors.terms && <p id="terms-error" className="mt-2 text-xs text-red-700">{formErrors.terms}</p>}
+              </div>
+            )}
+
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isSubmitting || loading}
+              disabled={isSubmitting || loading || (isSignUp && !acceptedTerms)}
               className="w-full bg-[#B35A38] hover:bg-[#984727] text-white font-bold py-3.5 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed mt-3 shadow-lg shadow-[#B35A38]/20"
             >
               {isSubmitting || loading ? (
@@ -351,6 +373,7 @@ export default function AuthPage() {
                     setIsSignUp(!isSignUp)
                     setFormData({ email: '', password: '', fullName: '', confirmPassword: '' })
                     setFormErrors({})
+                    setAcceptedTerms(false)
                     setResetMessage(null)
                     setResetError(null)
                   }}
@@ -361,7 +384,7 @@ export default function AuthPage() {
               </p>
             </div>
           </form>
-          <p className="mt-6 text-center text-xs leading-5 text-stone-400">By continuing, you agree to our <Link to="/terms" className="underline hover:text-[#9b512f]">Terms of Service</Link> and <Link to="/privacy" className="underline hover:text-[#9b512f]">Privacy Policy</Link>.</p>
+          <p className="mt-5 text-center text-xs leading-5 text-stone-400">Your personal information is handled according to our <Link to="/privacy" className="underline hover:text-[#9b512f]">Privacy Policy</Link>.</p>
         </div>
 
       </div>
