@@ -29,7 +29,7 @@ function loadGoogleIdentityScript() {
   return identityScriptPromise
 }
 
-export default function GoogleOneTap({ onSuccess, fallback = null }) {
+export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = false }) {
   const toast = useToast()
   const toastRef = useRef(toast)
   const onSuccessRef = useRef(onSuccess)
@@ -78,16 +78,18 @@ export default function GoogleOneTap({ onSuccess, fallback = null }) {
           context: 'signin',
         })
 
-        const width = Math.min(Math.max(Math.floor(buttonRef.current.getBoundingClientRect().width), 120), 400)
-        window.google.accounts.id.renderButton(buttonRef.current, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
-          logo_alignment: 'left',
-          width,
-        })
+        if (!promptOnly) {
+          const width = Math.min(Math.max(Math.floor(buttonRef.current.getBoundingClientRect().width), 120), 400)
+          window.google.accounts.id.renderButton(buttonRef.current, {
+            type: 'standard',
+            theme: 'outline',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'pill',
+            logo_alignment: 'left',
+            width,
+          })
+        }
 
         // The visible Google button remains available when browser settings suppress One Tap.
         window.google.accounts.id.prompt()
@@ -101,9 +103,9 @@ export default function GoogleOneTap({ onSuccess, fallback = null }) {
       cancelled = true
       window.google?.accounts?.id?.cancel()
     }
-  }, [clientId])
+  }, [clientId, promptOnly])
 
   if (!clientId) return fallback
 
-  return <div ref={buttonRef} className="w-full" aria-label="Sign in with Google" />
+  return <div ref={buttonRef} className={promptOnly ? "hidden" : "w-full"} aria-label={promptOnly ? undefined : "Sign in with Google"} />
 }

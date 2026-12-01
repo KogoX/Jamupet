@@ -45,10 +45,13 @@ import { ProtectedAdminRoute } from "./pages/admin/ProtectedAdminRoute";
 
 // Added Accessibility Widget Import
 import AccessibilityWidget from './components/AccessibilityWidget';
+import GoogleOneTap from './components/GoogleOneTap';
+import { useAuthContext } from "./context/AuthContext";
 
 function AppContent({ isLoading }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuthContext();
 
   // Clean OAuth tokens from the URL using React Router (to prevent React Router from restoring them)
   useEffect(() => {
@@ -102,6 +105,9 @@ function AppContent({ isLoading }) {
             <Navbar />
           </div>
           <AccessibilityWidget />
+          {!authLoading && !user && location.pathname !== "/auth" && location.pathname !== "/auth/callback" && (
+            <GoogleOneTap promptOnly onSuccess={() => {}} />
+          )}
         </>
       )}
 
