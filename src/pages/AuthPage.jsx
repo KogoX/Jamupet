@@ -1,20 +1,20 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader, Chrome, Apple } from 'lucide-react'
+import { AlertCircle, Loader, Apple } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import { promptGoogleOneTap } from '../components/GoogleOneTap'
+import { mountGoogleSignInButton } from '../components/GoogleOneTap'
 
 export default function AuthPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const { signUp, signIn, resetPassword, loading, error: authError } = useAuth()
+  const googleButtonRef = useRef(null)
   
   const modeParam = searchParams.get('mode')
   const requestedReturnTo = location.state?.from || searchParams.get('returnTo') || '/booking'
   const returnTo = requestedReturnTo.startsWith('/') && !requestedReturnTo.startsWith('//') ? requestedReturnTo : '/booking'
   const [isSignUp, setIsSignUp] = useState(modeParam === 'signup' ? true : false)
-  const [oauthError, setOauthError] = useState(null)
   const [resetMessage, setResetMessage] = useState(null)
   const [resetError, setResetError] = useState(null)
   const [isResetting, setIsResetting] = useState(false)
@@ -27,6 +27,11 @@ export default function AuthPage() {
   const [formErrors, setFormErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
+
+  useEffect(() => {
+    sessionStorage.setItem('auth-return-to', returnTo)
+    return mountGoogleSignInButton(googleButtonRef.current)
+  }, [returnTo])
 
   const validateForm = () => {
     const errors = {}
@@ -68,12 +73,6 @@ export default function AuthPage() {
     if (resetError) {
       setResetError(null)
     }
-  }
-
-  const handleGoogleLogin = async () => {
-    setOauthError(null)
-    sessionStorage.setItem('auth-return-to', returnTo)
-    promptGoogleOneTap()
   }
 
   const handleSubmit = async (e) => {
@@ -154,27 +153,9 @@ export default function AuthPage() {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
             
-            {/* OAuth Error Alert */}
-            {oauthError && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-3">
-                <AlertCircle size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
-                <p className="text-red-800 text-sm">{oauthError}</p>
-              </div>
-            )}
-
             {/* OAuth Buttons */}
             <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                disabled={isSubmitting || loading}
-                className="w-full rounded-xl border border-stone-200 bg-white p-3 transition hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <div className="flex items-center justify-center gap-2">
-                  <Chrome size={19} className="text-[#4285F4]" />
-                  <span className="text-stone-800 font-semibold text-sm">Google</span>
-                </div>
-              </button>
+              <div ref={googleButtonRef} className="flex min-h-12 w-full items-center justify-center overflow-hidden rounded-xl" aria-label="Continue with Google" />
 
               <button
                 type="button"
@@ -189,8 +170,6 @@ export default function AuthPage() {
                 </div>
               </button>
             </div>
-
-            <p className="-mt-1 text-xs leading-5 text-stone-500">When you continue with Google, Jamupet Transit receives your name, email address and profile picture to create or access your account. Read our <Link to="/privacy" className="font-medium text-[#9b512f] underline underline-offset-2">Privacy Policy</Link>.</p>
 
             {/* Divider */}
             <div className="flex items-center gap-4">

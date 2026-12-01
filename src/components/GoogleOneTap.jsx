@@ -5,10 +5,23 @@ import { useToast } from './ToastProvider'
 let identityScriptPromise
 let activePromptRequest = null
 let promptRequestedWhileLoading = false
+let renderGoogleButton = null
+const queuedGoogleButtonContainers = new Set()
 
 export function promptGoogleOneTap() {
   if (activePromptRequest) activePromptRequest()
   else promptRequestedWhileLoading = true
+}
+
+export function mountGoogleSignInButton(container) {
+  if (!container) return () => {}
+  if (renderGoogleButton) renderGoogleButton(container)
+  else queuedGoogleButtonContainers.add(container)
+
+  return () => {
+    queuedGoogleButtonContainers.delete(container)
+    container.replaceChildren()
+  }
 }
 
 function loadGoogleIdentityScript() {
@@ -102,18 +115,21 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
           itp_support: true,
         })
 
-        if (!promptOnly) {
-          const width = Math.min(Math.max(Math.floor(buttonRef.current.getBoundingClientRect().width), 120), 400)
-          window.google.accounts.id.renderButton(buttonRef.current, {
+        renderGoogleButton = (container) => {
+          const width = Math.min(Math.max(Math.floor(container.getBoundingClientRect().width), 120), 400)
+          window.google.accounts.id.renderButton(container, {
             type: 'standard',
             theme: 'outline',
             size: 'large',
             text: 'continue_with',
-            shape: 'pill',
+            shape: 'rectangular',
             logo_alignment: 'left',
             width,
           })
         }
+        if (!promptOnly) renderGoogleButton(buttonRef.current)
+        queuedGoogleButtonContainers.forEach((container) => renderGoogleButton?.(container))
+        queuedGoogleButtonContainers.clear()
 
         // The visible Google button remains available when browser settings suppress One Tap.
         const requestPrompt = () => {
@@ -145,6 +161,7 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
     return () => {
       cancelled = true
       if (activePromptRequest) activePromptRequest = null
+      renderGoogleButton = null
       if (!promptOnly) window.google?.accounts?.id?.cancel()
     }
   }, [clientId, promptOnly])
