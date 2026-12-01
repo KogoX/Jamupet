@@ -133,9 +133,8 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
         }
 
         activePromptRequest = requestPrompt
-        const shouldPromptOnLoad = !promptRequestedWhileLoading
         promptRequestedWhileLoading = false
-        if (shouldPromptOnLoad) requestPrompt()
+        requestPrompt()
         buttonRef.current.dataset.googleOneTapReady = 'true'
       })
       .catch((err) => {

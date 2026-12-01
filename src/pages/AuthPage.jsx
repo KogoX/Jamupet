@@ -2,18 +2,18 @@ import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Loader, Chrome, Apple } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { promptGoogleOneTap } from '../components/GoogleOneTap'
 
 export default function AuthPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  const { signUp, signIn, resetPassword, loading, error: authError, signInWithGoogle } = useAuth()
+  const { signUp, signIn, resetPassword, loading, error: authError } = useAuth()
   
   const modeParam = searchParams.get('mode')
   const requestedReturnTo = location.state?.from || searchParams.get('returnTo') || '/booking'
   const returnTo = requestedReturnTo.startsWith('/') && !requestedReturnTo.startsWith('//') ? requestedReturnTo : '/booking'
   const [isSignUp, setIsSignUp] = useState(modeParam === 'signup' ? true : false)
-  const [oauthLoading, setOauthLoading] = useState(false)
   const [oauthError, setOauthError] = useState(null)
   const [resetMessage, setResetMessage] = useState(null)
   const [resetError, setResetError] = useState(null)
@@ -71,19 +71,9 @@ export default function AuthPage() {
   }
 
   const handleGoogleLogin = async () => {
-    setOauthLoading(true)
     setOauthError(null)
-    try {
-      sessionStorage.setItem('auth-return-to', returnTo)
-      const result = await signInWithGoogle()
-      if (!result.success) {
-        setOauthError(result.error?.message || 'Google login failed')
-      }
-    } catch (err) {
-      setOauthError(err.message || 'Failed to login with Google')
-    } finally {
-      setOauthLoading(false)
-    }
+    sessionStorage.setItem('auth-return-to', returnTo)
+    promptGoogleOneTap()
   }
 
   const handleSubmit = async (e) => {
@@ -276,7 +266,7 @@ export default function AuthPage() {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="••••••••"
+                placeholder="Password"
                 className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
                   formErrors.password ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
                 }`}
@@ -308,7 +298,7 @@ export default function AuthPage() {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  placeholder="••••••••"
+                  placeholder="Confirm password"
                   className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
                     formErrors.confirmPassword ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
                   }`}
