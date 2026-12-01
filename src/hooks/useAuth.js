@@ -69,10 +69,14 @@ export function useAuth() {
     return () => subscription?.unsubscribe()
   }, [])
 
-  const signUp = async (email, password) => {
+  const signUp = async (email, password, fullName = "") => {
     try {
       setError(null)
-      const { data, error } = await supabaseAuth.signUp({ email, password })
+      const { data, error } = await supabaseAuth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName.trim() } }
+      })
       if (error) throw error
       return data
     } catch (err) {

@@ -34,33 +34,31 @@ export default function Navbar() {
 
   const getLinkClass = (path) => {
     const isActive = location.pathname === path;
-    return `text-[10px] uppercase tracking-[0.2em] font-bold transition-all duration-300 pb-1 ${
-      isActive 
-        ? "text-[#C5A059] border-b-2 border-[#C5A059]" 
-        : "text-white hover:text-[#C5A059] border-b-2 border-transparent"
+    return `rounded-full px-3 py-2 text-[10px] uppercase tracking-[0.15em] font-bold transition-all duration-300 ${
+      isActive
+        ? "text-[#F0CF79] bg-[#C5A059]/10 shadow-[inset_0_0_0_1px_rgba(197,160,89,0.16)]"
+        : "text-white/70 hover:text-white hover:bg-white/[0.06]"
     }`;
   };
 
   return (
     <>
       {/* Fixed Header */}
-      <nav className="fixed top-0 left-0 w-full z-[3000] bg-[#050505]/95 backdrop-blur-md py-4 border-b border-white/10 shadow-2xl">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex justify-between items-center">
+      <nav className="fixed inset-x-0 top-0 z-[3000] h-[68px] border-b border-white/[0.08] bg-[#080807]/85 shadow-[0_8px_32px_rgba(0,0,0,0.24)] backdrop-blur-2xl">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
           
-          <Link to="/" className="flex items-center group">
-            <img 
-              src="/jts-logoo.png" 
-              alt="Jamupet Transit"
-              width="156"
-              height="80"
-              className="h-16 md:h-20 w-auto object-contain group-hover:opacity-80 transition-opacity"
-            />
+          <Link to="/" className="group flex shrink-0 items-center gap-2.5">
+            <img src="/jamupet-favicon.svg" alt="" width="42" height="36" className="h-9 w-10 object-contain transition-transform duration-300 group-hover:scale-105" />
+            <span className="flex flex-col leading-none">
+              <span className="text-[13px] font-bold tracking-[0.12em] text-white">JAMUPET</span>
+              <span className="mt-1 text-[8px] font-semibold tracking-[0.29em] text-[#C5A059]">TRANSIT</span>
+            </span>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-6">
             
-            <div className="flex items-center gap-8 mr-4 mt-1">
+            <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.035] p-1">
               <Link to="/" className={getLinkClass("/")}>Home</Link>
               <Link to="/about" className={getLinkClass("/about")}>About</Link>
               
@@ -73,8 +71,8 @@ export default function Navbar() {
                 
                 <div className="absolute top-full left-0 w-full h-6" />
                 
-                <div className="absolute hidden group-hover:block w-64 top-full left-0 pt-4 z-50">
-                  <div className="flex flex-col rounded-lg overflow-hidden shadow-xl border bg-[#111]/95 backdrop-blur-sm border-white/10">
+                <div className="absolute hidden group-hover:block w-64 top-full left-0 pt-3 z-50">
+                  <div className="flex flex-col rounded-2xl overflow-hidden shadow-2xl border bg-[#111]/95 backdrop-blur-xl border-white/10">
                     {serviceItems.map((item, idx) => (
                       <HashLink 
                         key={item.name} 
@@ -93,7 +91,7 @@ export default function Navbar() {
 
               {/* My Bookings with badge */}
               {user && (
-                <Link to="/bookings" className={`relative ${getLinkClass("/bookings")}`}>
+              <Link to="/bookings" className={`relative ${getLinkClass("/bookings")}`}>
                   My Bookings
                   {unpaidCount > 0 && (
                     <span className="absolute -top-2.5 -right-3 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-[#C5A059] text-black text-[9px] font-bold shadow-md">
@@ -104,10 +102,10 @@ export default function Navbar() {
               )}
             </div>
 
-            <div className="flex items-center gap-4 border-l border-gray-600/50 pl-8">
+            <div className="flex items-center gap-3 border-l border-white/10 pl-4 xl:pl-6">
               <button 
                 onClick={() => navigate("/booking")}
-                className="px-8 py-3 rounded-xl text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-300 shadow-lg bg-[#C5A059] text-black hover:bg-white hover:shadow-[0_0_20px_rgba(197,160,89,0.3)]"
+                className="rounded-full border border-[#E4C36E]/70 bg-gradient-to-br from-[#D9B75F] to-[#B48A39] px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#17130b] shadow-[0_4px_18px_rgba(197,160,89,0.18)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(197,160,89,0.3)]"
               >
                 Book Now
               </button>

@@ -163,9 +163,9 @@ export default function AuthPage() {
             
             {/* OAuth Error Alert */}
             {oauthError && (
-              <div className="p-3 rounded-lg bg-red-500/20 border border-red-500/30 flex items-start gap-3">
-                <AlertCircle size={18} className="text-red-300 flex-shrink-0 mt-0.5" />
-                <p className="text-red-200 text-sm">{oauthError}</p>
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-3">
+                <AlertCircle size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
+                <p className="text-red-800 text-sm">{oauthError}</p>
               </div>
             )}
 
@@ -204,9 +204,9 @@ export default function AuthPage() {
 
             {/* Divider */}
             <div className="flex items-center gap-4">
-              <div className="flex-1 h-px bg-white/20" />
+              <div className="flex-1 h-px bg-stone-200" />
               <span className="text-stone-400 text-[11px] font-semibold uppercase tracking-wider">or continue with email</span>
-              <div className="flex-1 h-px bg-white/20" />
+              <div className="flex-1 h-px bg-stone-200" />
             </div>
 
             {/* Auth Error Alert */}
@@ -364,7 +364,6 @@ export default function AuthPage() {
           <p className="mt-6 text-center text-xs leading-5 text-stone-400">By continuing, you agree to our <Link to="/terms" className="underline hover:text-[#9b512f]">Terms of Service</Link> and <Link to="/privacy" className="underline hover:text-[#9b512f]">Privacy Policy</Link>.</p>
         </div>
 
-        {/* Footer */}
       </div>
     </section>
   )

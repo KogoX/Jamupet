@@ -111,7 +111,7 @@ function AppContent({ isLoading }) {
         </>
       )}
 
-      <main className={`relative z-0 ${!isAdminRoute ? 'pt-24' : ''}`}>
+      <main className={`relative z-0 ${!isAdminRoute ? 'pt-[68px]' : ''}`}>
         <Routes>
           <Route path="/" element={
             <>
