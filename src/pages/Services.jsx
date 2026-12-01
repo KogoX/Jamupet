@@ -49,7 +49,7 @@ export default function Services() {
       <SEO 
         title="Nairobi Airport Transfers"
         description="Book a JKIA airport transfer, Nairobi hotel pickup, or executive car hire with a driver for corporate travel, private day hire, and trips across Kenya."
-        canonical="https://jamupettransit.com/services"
+        canonical="https://www.jamupettransit.com/services"
       />
       <BackButton />
 

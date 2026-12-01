@@ -6,7 +6,7 @@ export default function SEO({
   description, 
   canonical, 
   noindex = false,
-  ogImage = 'https://jamupettransit.com/cars.jpg',
+  ogImage = 'https://www.jamupettransit.com/cars.jpg',
   ogType = 'website',
   twitterHandle = '@JamupetTransit'
 }) {
@@ -65,26 +65,26 @@ export default function SEO({
             "@graph": [
               {
                 "@type": "Organization",
-                "@id": "https://jamupettransit.com/#organization",
+                "@id": "https://www.jamupettransit.com/#organization",
                 "name": "Jamupet Transit",
-                "url": "https://jamupettransit.com",
-                "logo": "https://jamupettransit.com/jts-logoo.webp",
+                "url": "https://www.jamupettransit.com",
+                "logo": "https://www.jamupettransit.com/jts-logoo.webp",
                 "image": [
-                  "https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
-                  "https://jamupettransit.com/assets/luxury-suv-chauffeur-kenya.webp",
-                  "https://jamupettransit.com/assets/custom-safari-tour-van-kenya.webp",
-                  "https://jamupettransit.com/assets/luggage-loaded.webp",
-                  "https://jamupettransit.com/assets/maasaimara.webp",
-                  "https://jamupettransit.com/assets/naivasha.webp",
-                  "https://jamupettransit.com/assets/roadtrips.webp"
+                  "https://www.jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
+                  "https://www.jamupettransit.com/assets/luxury-suv-chauffeur-kenya.webp",
+                  "https://www.jamupettransit.com/assets/custom-safari-tour-van-kenya.webp",
+                  "https://www.jamupettransit.com/assets/luggage-loaded.webp",
+                  "https://www.jamupettransit.com/assets/maasaimara.webp",
+                  "https://www.jamupettransit.com/assets/naivasha.webp",
+                  "https://www.jamupettransit.com/assets/roadtrips.webp"
                 ]
               },
               {
                 "@type": "LocalBusiness",
-                "@id": "https://jamupettransit.com/#localBusiness",
+                "@id": "https://www.jamupettransit.com/#localBusiness",
                 "name": "Jamupet Transit",
-                "image": "https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
-                "url": "https://jamupettransit.com",
+                "image": "https://www.jamupettransit.com/assets/executive-sedan-airport-transfer.webp",
+                "url": "https://www.jamupettransit.com",
                 "telephone": "+254722413102",
                 "address": {
                   "@type": "PostalAddress",

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jamupettransit.com/sitemap.xml
+Sitemap: https://www.jamupettransit.com/sitemap.xml

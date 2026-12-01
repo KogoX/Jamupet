@@ -90,7 +90,7 @@ function AppContent({ isLoading }) {
         <SEO
           title="Account access"
           description="Sign in to manage your Jamupet Transit account."
-          canonical={`https://jamupettransit.com${location.pathname}`}
+          canonical={`https://www.jamupettransit.com${location.pathname}`}
           noindex
         />
       )}
@@ -131,7 +131,7 @@ function AppContent({ isLoading }) {
               <SEO 
                 title="Top Chauffeur Services in Kenya & Nairobi"
                 description="Discover premium chauffeur services in Nairobi and across Kenya. Book a JKIA airport transfer, private driver, executive car hire, hotel pickup, or safari transfer with Jamupet Transit."
-                canonical="https://jamupettransit.com/"
+                canonical="https://www.jamupettransit.com/"
               />
               <Hero />
               <ServiceSelector onSelectService={(id) => navigate('/booking', { state: { serviceType: id } })} />

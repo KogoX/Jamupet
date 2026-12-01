@@ -98,7 +98,7 @@ export default function BookingPage() {
       <SEO 
         title="Book a Nairobi Airport Transfer"
         description="Book a JKIA airport transfer, Nairobi hotel pickup, chauffeur-driven car hire, or private intercity ride across Kenya with Jamupet Transit."
-        canonical="https://jamupettransit.com/booking"
+        canonical="https://www.jamupettransit.com/booking"
       />
       
       {/* GLOBAL BACK BUTTON */}

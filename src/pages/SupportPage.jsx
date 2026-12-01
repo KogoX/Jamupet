@@ -42,7 +42,7 @@ export default function SupportPage() {
 
   return (
     <main className="min-h-screen bg-[#FDFCFB] px-4 pb-20 pt-32 text-stone-800 sm:px-6 sm:pt-36">
-      <SEO title="Contact Support | Jamupet Transit" description="Submit a booking question, complaint or service request to Jamupet Transit support." canonical="https://jamupettransit.com/support" />
+      <SEO title="Contact Support | Jamupet Transit" description="Submit a booking question, complaint or service request to Jamupet Transit support." canonical="https://www.jamupettransit.com/support" />
       <section className="mx-auto max-w-3xl rounded-2xl border border-stone-200 bg-white px-6 py-8 shadow-sm sm:px-12 sm:py-12">
         <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-[#9b512f]"><ArrowLeft size={16} /> Back to Jamupet Transit</Link>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9b512f]">Jamupet Transit Solutions · Kenya</p>

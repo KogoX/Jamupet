@@ -2,83 +2,83 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://jamupettransit.com/</loc>
+    <loc>https://www.jamupettransit.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/executive-sedan-airport-transfer.webp</image:loc>
       <image:caption>Executive sedan airport transfer in Nairobi</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/maasaimara.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/maasaimara.webp</image:loc>
       <image:caption>Luxury transport to the Maasai Mara</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/naivasha.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/naivasha.webp</image:loc>
       <image:caption>Luxury transport to Naivasha, Kenya</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/roadtrips.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/roadtrips.webp</image:loc>
       <image:caption>Kenya road trip transport</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/luggage-loaded.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/luggage-loaded.webp</image:loc>
       <image:caption>Travel luggage loaded for a private transfer</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://jamupettransit.com/services</loc>
+    <loc>https://www.jamupettransit.com/services</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/nairobi-luxury-hotel-transfers.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/nairobi-luxury-hotel-transfers.webp</image:loc>
       <image:caption>Luxury hotel transfers in Nairobi</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/kenya-premium-fleet-management.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/kenya-premium-fleet-management.webp</image:loc>
       <image:caption>Premium fleet management services in Kenya</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/b2b-property-transfer-partnerships.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/b2b-property-transfer-partnerships.webp</image:loc>
       <image:caption>Business-to-business transfer partnerships</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/premium-hotel-partnerships-kenya.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/premium-hotel-partnerships-kenya.webp</image:loc>
       <image:caption>Premium hotel transfer partnerships in Kenya</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://jamupettransit.com/booking</loc>
+    <loc>https://www.jamupettransit.com/booking</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://jamupettransit.com/destinations</loc>
+    <loc>https://www.jamupettransit.com/destinations</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jamupettransit.com/about</loc>
+    <loc>https://www.jamupettransit.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/executive-sedan-airport-transfer.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/executive-sedan-airport-transfer.webp</image:loc>
       <image:caption>Jamupet Transit executive sedan</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/luxury-suv-chauffeur-kenya.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/luxury-suv-chauffeur-kenya.webp</image:loc>
       <image:caption>Luxury SUV chauffeur service in Kenya</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/custom-safari-tour-van-kenya.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/custom-safari-tour-van-kenya.webp</image:loc>
       <image:caption>Custom safari tour van in Kenya</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/jkia-airport-transfer-nairobi.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/jkia-airport-transfer-nairobi.webp</image:loc>
       <image:caption>JKIA airport transfer in Nairobi</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://jamupettransit.com/assets/book-luxury-ride-now.webp</image:loc>
+      <image:loc>https://www.jamupettransit.com/assets/book-luxury-ride-now.webp</image:loc>
       <image:caption>Book a luxury ride with Jamupet Transit</image:caption>
     </image:image>
   </url>

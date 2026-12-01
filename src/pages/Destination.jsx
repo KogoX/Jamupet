@@ -36,7 +36,7 @@ export default function Destinations() {
       <SEO 
         title="Private Transfers Across Kenya"
         description="Arrange a private transfer from Nairobi to Maasai Mara, Amboseli, or Tsavo, or request airport pickup at JKIA, Wilson, Moi International, or Diani."
-        canonical="https://jamupettransit.com/destinations"
+        canonical="https://www.jamupettransit.com/destinations"
       />
       <BackButton />
       <div className="max-w-7xl mx-auto px-6 relative z-10">

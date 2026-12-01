@@ -44,7 +44,7 @@ export default function AboutPage() {
       <SEO 
         title="Private Chauffeur Services in Kenya"
         description="Meet Jamupet Transit, a Nairobi-based chauffeur and private-driver service for airport pickups, hotel transfers, business travel, and journeys across Kenya."
-        canonical="https://jamupettransit.com/about"
+        canonical="https://www.jamupettransit.com/about"
       />
       <BackButton />
 
