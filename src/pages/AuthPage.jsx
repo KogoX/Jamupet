@@ -167,7 +167,7 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={handleGoogleLogin}
-                disabled={oauthLoading || isSubmitting || loading}
+                disabled={isSubmitting || loading}
                 className="w-full rounded-xl border border-stone-200 bg-white p-3 transition hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <div className="flex items-center justify-center gap-2">
