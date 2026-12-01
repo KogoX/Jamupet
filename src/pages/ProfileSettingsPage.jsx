@@ -136,8 +136,8 @@ export default function ProfileSettingsPage() {
         </header>
 
         <nav aria-label="Profile sections" className="mb-8 flex flex-wrap items-center gap-x-7 gap-y-3 border-b border-stone-300">
-          <a href="#profile-details" className="border-b-2 border-[#B35A38] pb-3 text-sm font-semibold text-stone-900">Profile</a>
-          <a href="#account-management" className="pb-3 text-sm font-medium text-stone-600 transition hover:text-[#9B512F]">Account management</a>
+          <Link to="/profile" className="border-b-2 border-[#B35A38] pb-3 text-sm font-semibold text-stone-900">Profile</Link>
+          <Link to="/settings" className="pb-3 text-sm font-medium text-stone-600 transition hover:text-[#9B512F]">Account management</Link>
           <button type="button" onClick={handleSignOut} className="ml-auto inline-flex items-center gap-2 pb-3 text-sm font-medium text-stone-700 transition hover:text-[#9B512F]">
             <LogOut size={15} /> Log out
           </button>

@@ -68,8 +68,12 @@ export default function AccountSettingsPage() {
   return (
     <div className="bg-[#FDFCFB] min-h-screen pt-32 pb-20 px-6 font-sans selection:bg-[#C5A059] selection:text-white">
       <div className="max-w-3xl mx-auto space-y-6">
+        <nav aria-label="Profile sections" className="flex gap-7 border-b border-stone-300">
+          <Link to="/profile" className="pb-3 text-sm font-medium text-stone-600 transition hover:text-[#9B512F]">Profile</Link>
+          <Link to="/settings" aria-current="page" className="border-b-2 border-[#B35A38] pb-3 text-sm font-semibold text-stone-900">Account management</Link>
+        </nav>
         <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_12px_34px_rgba(15,23,42,0.06)] p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 font-serif">Account Settings</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 font-serif">Account management</h1>
           <p className="text-gray-600 font-light text-sm">Manage your account security and session controls.</p>
         </div>
 
