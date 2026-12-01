@@ -36,6 +36,15 @@ function loadGoogleIdentityScript() {
   return identityScriptPromise
 }
 
+async function createGoogleNonce() {
+  const randomBytes = crypto.getRandomValues(new Uint8Array(32))
+  const nonce = Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  const encodedNonce = new TextEncoder().encode(nonce)
+  const digest = await crypto.subtle.digest('SHA-256', encodedNonce)
+  const hashedNonce = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return { nonce, hashedNonce }
+}
+
 export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = false }) {
   const toast = useToast()
   const toastRef = useRef(toast)
@@ -51,21 +60,23 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
 
     let cancelled = false
 
+    let activeNonce = null
+
     const handleCredential = async (response) => {
       try {
         const idToken = response?.credential
-        if (!idToken) {
-          toastRef.current?.addToast('Google did not return a sign-in credential. Please try again.', { type: 'error' })
+        if (!idToken || !activeNonce) {
+          toastRef.current?.addToast('Google did not return a valid sign-in credential. Please try again.', { type: 'error' })
           return
         }
 
         const { data, error } = await supabaseAuth.signInWithIdToken({
           provider: 'google',
           token: idToken,
+          nonce: activeNonce,
         })
         if (error) throw error
 
-        toastRef.current?.addToast('Signed in with Google', { type: 'success' })
         onSuccessRef.current?.(data)
       } catch (err) {
         console.error('Google One Tap sign-in failed', err)
@@ -74,12 +85,17 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
     }
 
     loadGoogleIdentityScript()
-      .then(() => {
+      .then(async () => {
         if (cancelled || !buttonRef.current) return
+
+        const { nonce, hashedNonce } = await createGoogleNonce()
+        if (cancelled) return
+        activeNonce = nonce
 
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: handleCredential,
+          nonce: hashedNonce,
           auto_select: false,
           cancel_on_tap_outside: true,
           context: 'signin',

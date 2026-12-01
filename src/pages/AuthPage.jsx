@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader, Mail, Lock, User, Chrome, Apple } from 'lucide-react'
+import { AlertCircle, Loader, Chrome, Apple } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 export default function AuthPage() {
@@ -129,8 +129,8 @@ export default function AuthPage() {
 
   return (
     <section className="min-h-[calc(100dvh-4.25rem)] bg-[#F4F1EC] px-3 py-3 sm:px-6 sm:py-5">
-      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[24px] border border-white/70 bg-white shadow-[0_24px_72px_rgba(23,18,14,0.14)] lg:min-h-[560px] lg:max-h-[calc(100dvh-6.5rem)] lg:grid-cols-[0.82fr_1.18fr]">
-        <aside className="relative isolate flex min-h-[190px] flex-col justify-between overflow-hidden bg-[#171513] p-5 text-white sm:min-h-[220px] sm:p-7 lg:min-h-[560px] lg:p-9">
+      <div className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-[24px] border border-white/70 bg-white shadow-[0_24px_72px_rgba(23,18,14,0.14)] lg:min-h-[520px] lg:max-h-[calc(100dvh-8rem)] lg:grid-cols-[0.82fr_1.18fr]">
+        <aside className="relative isolate flex min-h-[180px] flex-col justify-between overflow-hidden bg-[#171513] p-5 text-white sm:min-h-[210px] sm:p-7 lg:min-h-[520px] lg:p-8">
           <img src="/assets/executive-sedan-airport-transfer.webp" alt="Executive chauffeur vehicle ready for a Nairobi airport transfer" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#171513] via-[#171513]/65 to-[#171513]/20" />
           <Link to="/" className="inline-flex w-fit items-center gap-3 rounded-full border border-white/15 bg-black/20 px-4 py-2 backdrop-blur-md">
@@ -139,8 +139,8 @@ export default function AuthPage() {
           </Link>
           <div className="max-w-md pt-10">
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.24em] text-[#E3BE69]">Move with confidence</p>
-            <h2 className="font-serif text-3xl leading-tight sm:text-4xl lg:text-5xl">Your journey begins with a better arrival.</h2>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-white/75">Create an account to arrange private transfers, chauffeur-driven travel and trips across Kenya.</p>
+            <h2 className="font-serif text-3xl leading-tight sm:text-4xl">Your journey begins with a better arrival.</h2>
+            <p className="mt-4 max-w-sm text-xs leading-5 text-white/75">Create an account to arrange private transfers, chauffeur-driven travel and trips across Kenya.</p>
             <div className="mt-7 flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-wider text-white/90">
               <span className="rounded-full border border-white/20 bg-black/20 px-3 py-2 backdrop-blur">Nairobi & JKIA</span>
               <span className="rounded-full border border-white/20 bg-black/20 px-3 py-2 backdrop-blur">Private Chauffeurs</span>
@@ -149,7 +149,7 @@ export default function AuthPage() {
           </div>
         </aside>
 
-        <div className="relative overflow-y-auto bg-white/90 p-5 backdrop-blur-2xl sm:p-7 lg:px-9 lg:py-7">
+        <div className="relative overflow-y-auto bg-white/90 p-5 backdrop-blur-2xl sm:p-6 lg:px-8 lg:py-6">
 
           {/* Header */}
           <div className="mb-5">
@@ -157,12 +157,12 @@ export default function AuthPage() {
               <button type="button" onClick={() => setIsSignUp(false)} className={`relative pb-3 text-sm font-semibold transition ${!isSignUp ? 'text-stone-950 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-[#B35A38]' : 'text-stone-400 hover:text-stone-700'}`}>Log in</button>
               <button type="button" onClick={() => setIsSignUp(true)} className={`relative pb-3 text-sm font-semibold transition ${isSignUp ? 'text-stone-950 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-[#B35A38]' : 'text-stone-400 hover:text-stone-700'}`}>Register</button>
             </div>
-            <h1 className="font-serif text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
-            <p className="mt-1.5 text-sm text-stone-500">{isSignUp ? 'Save your details and arrange your next journey with ease.' : 'Sign in to manage your Jamupet Transit bookings.'}</p>
+            <h1 className="font-serif text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
+            <p className="mt-1.5 text-xs text-stone-500">{isSignUp ? 'Save your details and arrange your next journey with ease.' : 'Sign in to manage your Jamupet Transit bookings.'}</p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             
             {/* OAuth Error Alert */}
             {oauthError && (
@@ -232,16 +232,14 @@ export default function AuthPage() {
             {/* Full Name (Sign Up Only) */}
             {isSignUp && (
               <div>
-                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-stone-500 mb-2 ml-1">
-                  <User size={14} /> Full Name
-                </label>
                 <input
                   type="text"
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleChange}
-                  placeholder="John Doe"
-                  className={`w-full p-3.5 bg-white rounded-xl border transition-all outline-none text-stone-900 font-medium placeholder-stone-400 ${
+                  placeholder="Name (e.g. John Doe)"
+                  aria-label="Full name"
+                  className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
                     formErrors.fullName ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
                   }`}
                 />
@@ -253,16 +251,14 @@ export default function AuthPage() {
 
             {/* Email */}
             <div>
-              <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-stone-500 mb-2 ml-1">
-                <Mail size={14} /> Email Address
-              </label>
               <input
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="you@example.com"
-                className={`w-full p-3.5 bg-white rounded-xl border transition-all outline-none text-stone-900 font-medium placeholder-stone-400 ${
+                placeholder="Email"
+                aria-label="Email address"
+                className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
                   formErrors.email ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
                 }`}
               />
@@ -273,16 +269,15 @@ export default function AuthPage() {
 
             {/* Password */}
             <div>
-              <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-stone-500 mb-2 ml-1">
-                <Lock size={14} /> Password
-              </label>
+              <label className="sr-only" htmlFor="auth-password">Password</label>
               <input
+                id="auth-password"
                 type="password"
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="••••••••"
-                className={`w-full p-3.5 bg-white rounded-xl border transition-all outline-none text-stone-900 font-medium placeholder-stone-400 ${
+                className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
                   formErrors.password ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
                 }`}
               />
@@ -306,16 +301,15 @@ export default function AuthPage() {
             {/* Confirm Password (Sign Up Only) */}
             {isSignUp && (
               <div>
-                <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-stone-500 mb-2 ml-1">
-                  <Lock size={14} /> Confirm Password
-                </label>
+                <label className="sr-only" htmlFor="auth-confirm-password">Confirm password</label>
                 <input
+                  id="auth-confirm-password"
                   type="password"
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  className={`w-full p-3.5 bg-white rounded-xl border transition-all outline-none text-stone-900 font-medium placeholder-stone-400 ${
+                  className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
                     formErrors.confirmPassword ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
                   }`}
                 />
@@ -327,7 +321,7 @@ export default function AuthPage() {
 
             {isSignUp && (
               <div>
-                <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-stone-600">
+                <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-stone-600">
                   <input
                     type="checkbox"
                     checked={acceptedTerms}
@@ -351,7 +345,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={isSubmitting || loading || (isSignUp && !acceptedTerms)}
-              className="w-full bg-[#B35A38] hover:bg-[#984727] text-white font-bold py-3.5 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed mt-3 shadow-lg shadow-[#B35A38]/20"
+              className="w-full bg-[#B35A38] hover:bg-[#984727] text-white text-sm font-bold py-3 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed mt-3 shadow-lg shadow-[#B35A38]/20"
             >
               {isSubmitting || loading ? (
                 <>
