@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader, Mail, Lock, User, Chrome, Facebook } from 'lucide-react'
+import { AlertCircle, Loader, Mail, Lock, User, Chrome, Apple } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import GoogleOneTap from '../components/GoogleOneTap'
 
@@ -8,7 +8,7 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  const { signUp, signIn, resetPassword, loading, error: authError, signInWithGoogle, signInWithFacebook } = useAuth()
+  const { signUp, signIn, resetPassword, loading, error: authError, signInWithGoogle } = useAuth()
   
   const modeParam = searchParams.get('mode')
   const requestedReturnTo = location.state?.from || searchParams.get('returnTo') || '/booking'
@@ -78,22 +78,6 @@ export default function AuthPage() {
       }
     } catch (err) {
       setOauthError(err.message || 'Failed to login with Google')
-    } finally {
-      setOauthLoading(false)
-    }
-  }
-
-  const handleFacebookLogin = async () => {
-    setOauthLoading(true)
-    setOauthError(null)
-    try {
-      sessionStorage.setItem('auth-return-to', returnTo)
-      const result = await signInWithFacebook()
-      if (!result.success) {
-        setOauthError(result.error?.message || 'Facebook login failed')
-      }
-    } catch (err) {
-      setOauthError(err.message || 'Failed to login with Facebook')
     } finally {
       setOauthLoading(false)
     }
@@ -194,13 +178,14 @@ export default function AuthPage() {
 
               <button
                 type="button"
-                onClick={handleFacebookLogin}
-                disabled={oauthLoading || isSubmitting || loading}
-                className="w-full group relative overflow-hidden rounded-2xl p-3.5 transition-all duration-300 bg-white/10 hover:bg-white/20 border border-white/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled
+                aria-label="Sign in with Apple, coming soon"
+                className="w-full group relative overflow-hidden rounded-2xl p-3.5 bg-white/5 border border-white/10 opacity-50 cursor-not-allowed"
               >
                 <div className="flex items-center justify-center gap-3">
-                  <Facebook size={20} className="text-[#1877F2]" />
-                  <span className="text-white font-semibold text-sm">Continue with Facebook</span>
+                  <Apple size={20} className="text-white" />
+                  <span className="text-white font-semibold text-sm">Continue with Apple</span>
+                  <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white/70">Coming soon</span>
                 </div>
               </button>
             </div>

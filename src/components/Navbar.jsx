@@ -4,12 +4,10 @@ import { HashLink } from "react-router-hash-link";
 import { Menu, X, ChevronDown, User, BookMarked, LogOut } from "lucide-react";
 import { useAuthContext } from "../context/AuthContext";
 import { useUnpaidBookingsCount } from "../hooks/useUnpaidBookingsCount";
-import LoginModal from "./LoginModal";
 import UserProfile from "./UserProfile";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showLoginModal, setShowLoginModal] = useState(false);
   const [showMobileProfile, setShowMobileProfile] = useState(false);
   
   const location = useLocation();
@@ -118,7 +116,7 @@ export default function Navbar() {
                 <UserProfile />
               ) : (
                 <button
-                  onClick={() => setShowLoginModal(true)}
+                  onClick={() => navigate("/auth?mode=signin")}
                   className="group relative flex items-center justify-center p-2.5 rounded-full border transition-all duration-300 hover:scale-105 bg-white/5 border-white/20 hover:border-[#C5A059] hover:bg-[#C5A059]/10"
                   title="Client Login"
                 >
@@ -193,7 +191,7 @@ export default function Navbar() {
                 </>
               ) : (
                 <button
-                  onClick={() => setShowLoginModal(true)}
+                  onClick={() => navigate("/auth?mode=signin")}
                   className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/8 border border-white/15 hover:border-[#C5A059]/50 hover:bg-[#C5A059]/10 transition-all duration-200"
                   title="Login"
                 >
@@ -245,7 +243,7 @@ export default function Navbar() {
           <div className="flex flex-col gap-4 mt-6 w-full max-w-[250px]">
             {!user ? (
               <button 
-                onClick={() => { setIsOpen(false); setShowLoginModal(true); }}
+                onClick={() => { setIsOpen(false); navigate("/auth?mode=signin"); }}
                 className="w-full py-4 rounded-2xl text-xs font-bold uppercase tracking-[0.2em] transition-all border bg-transparent border-white/20 text-white hover:bg-white/10"
               >
                 Client Login
@@ -268,9 +266,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {showLoginModal && (
-        <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
-      )}
     </>
   );
 }
