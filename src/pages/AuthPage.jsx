@@ -117,20 +117,20 @@ export default function AuthPage() {
   }
 
   return (
-    <section className="min-h-[calc(100dvh-4.25rem)] bg-[#F4F1EC] px-3 py-3 sm:px-6 sm:py-5">
-      <div className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-[24px] border border-white/70 bg-white shadow-[0_24px_72px_rgba(23,18,14,0.14)] lg:min-h-[520px] lg:max-h-[calc(100dvh-8rem)] lg:grid-cols-[0.82fr_1.18fr]">
-        <aside className="relative isolate flex min-h-[180px] flex-col justify-between overflow-hidden bg-[#171513] p-5 text-white sm:min-h-[210px] sm:p-7 lg:min-h-[520px] lg:p-8">
+    <section className="min-h-[calc(100dvh-4.25rem)] bg-[#F4F1EC] px-2 py-2 sm:px-6 sm:py-5">
+      <div className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_24px_72px_rgba(23,18,14,0.14)] sm:rounded-[24px] lg:min-h-[520px] lg:max-h-[calc(100dvh-8rem)] lg:grid-cols-[0.82fr_1.18fr]">
+        <aside className="relative isolate flex min-h-[108px] flex-col justify-between overflow-hidden bg-[#171513] p-4 text-white sm:min-h-[132px] sm:p-5 lg:min-h-[520px] lg:p-8">
           <img src="/assets/executive-sedan-airport-transfer.webp" alt="Executive chauffeur vehicle ready for a Nairobi airport transfer" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#171513] via-[#171513]/65 to-[#171513]/20" />
           <Link to="/" className="inline-flex w-fit items-center gap-3 rounded-full border border-white/15 bg-black/20 px-4 py-2 backdrop-blur-md">
             <img src="/jamupet-favicon.svg" alt="" className="h-7 w-8 object-contain" />
             <span className="text-[11px] font-bold uppercase tracking-[0.18em]">Jamupet Transit</span>
           </Link>
-          <div className="max-w-md pt-10">
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.24em] text-[#E3BE69]">Move with confidence</p>
-            <h2 className="font-serif text-3xl leading-tight sm:text-4xl">Your journey begins with a better arrival.</h2>
-            <p className="mt-4 max-w-sm text-xs leading-5 text-white/75">Create an account to arrange private transfers, chauffeur-driven travel and trips across Kenya.</p>
-            <div className="mt-7 flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-wider text-white/90">
+          <div className="max-w-md pt-3 sm:pt-4 lg:pt-10">
+            <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#E3BE69] sm:mb-2 lg:mb-3 lg:text-[10px] lg:tracking-[0.24em]">Move with confidence</p>
+            <h2 className="font-serif text-xl leading-tight sm:text-2xl lg:text-4xl">Your journey begins with a better arrival.</h2>
+            <p className="mt-4 hidden max-w-sm text-xs leading-5 text-white/75 lg:block">Create an account to arrange private transfers, chauffeur-driven travel and trips across Kenya.</p>
+            <div className="mt-7 hidden flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-wider text-white/90 lg:flex">
               <span className="rounded-full border border-white/20 bg-black/20 px-3 py-2 backdrop-blur">Nairobi & JKIA</span>
               <span className="rounded-full border border-white/20 bg-black/20 px-3 py-2 backdrop-blur">Private Chauffeurs</span>
               <span className="rounded-full border border-white/20 bg-black/20 px-3 py-2 backdrop-blur">Kenya Safaris</span>
@@ -138,10 +138,10 @@ export default function AuthPage() {
           </div>
         </aside>
 
-        <div className="relative overflow-y-auto bg-white/90 p-5 backdrop-blur-2xl sm:p-6 lg:px-8 lg:py-6">
+        <div className="relative min-w-0 bg-white/90 p-4 backdrop-blur-2xl sm:p-6 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-6">
 
           {/* Header */}
-          <div className="mb-5">
+          <div className="mb-4 sm:mb-5">
             <div className="mb-5 flex gap-7 border-b border-stone-200">
               <button type="button" onClick={() => setIsSignUp(false)} className={`relative pb-3 text-sm font-semibold transition ${!isSignUp ? 'text-stone-950 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-[#B35A38]' : 'text-stone-400 hover:text-stone-700'}`}>Log in</button>
               <button type="button" onClick={() => setIsSignUp(true)} className={`relative pb-3 text-sm font-semibold transition ${isSignUp ? 'text-stone-950 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-[#B35A38]' : 'text-stone-400 hover:text-stone-700'}`}>Register</button>
@@ -151,10 +151,10 @@ export default function AuthPage() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-3">
             
             {/* OAuth Buttons */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:gap-3">
               <div ref={googleButtonRef} className="flex min-h-12 w-full items-center justify-center overflow-hidden rounded-xl" aria-label="Continue with Google" />
 
               <button
@@ -347,7 +347,7 @@ export default function AuthPage() {
               </p>
             </div>
           </form>
-          <p className="mt-5 text-center text-xs leading-5 text-stone-400">Your personal information is handled according to our <Link to="/privacy" className="underline hover:text-[#9b512f]">Privacy Policy</Link>.</p>
+          <p className="mt-4 text-center text-xs leading-5 text-stone-400 sm:mt-5">Your personal information is handled according to our <Link to="/privacy" className="underline hover:text-[#9b512f]">Privacy Policy</Link>.</p>
         </div>
 
       </div>

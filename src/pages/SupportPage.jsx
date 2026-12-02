@@ -18,7 +18,7 @@ export default function SupportPage() {
     setStatus("submitting");
     setError("");
     try {
-      const { error: submitError } = await supabase.functions.invoke("support-request", {
+      const { data, error: submitError } = await supabase.functions.invoke("support-request", {
         body: {
           name: form.name.trim(),
           email: form.email.trim(),
@@ -28,12 +28,30 @@ export default function SupportPage() {
           message: form.message.trim(),
         },
       });
-      if (submitError) throw submitError;
+      if (submitError) {
+        // Edge Functions often return a structured { error } body alongside the
+        // invocation error. Surface that message so configuration failures are
+        // actionable instead of looking like a generic form failure.
+        let responseMessage = "";
+        const response = submitError.context;
+        if (response && typeof response.clone === "function") {
+          try {
+            const responseBody = await response.clone().json();
+            responseMessage = responseBody?.error || "";
+          } catch { /* non-JSON response */ }
+        } else if (response && typeof response === "object") {
+          responseMessage = response.body?.error || "";
+        }
+        throw new Error(responseMessage || submitError.message || "Unable to send your request.");
+      }
+      if (!data?.success) throw new Error(data?.error || "The email service did not confirm delivery.");
       setStatus("success");
       setForm(initialForm);
     } catch (submitFailure) {
       console.error("Support request submission failed:", submitFailure);
-      setError("We couldn't submit your request right now. Please try again in a moment.");
+      setError(submitFailure instanceof Error && submitFailure.message
+        ? submitFailure.message
+        : "We couldn't submit your request right now. Please try again in a moment.");
       setStatus("idle");
     }
   };

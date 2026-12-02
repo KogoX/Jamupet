@@ -44,6 +44,17 @@ The Google button is rendered as a fallback whenever browser settings suppress t
 
 Paid booking confirmations are sent server-side after Paystack or M-Pesa payment verification. Configure `RESEND_API_KEY` as a Supabase Edge Function secret, verify `jamupettransit.com` in Resend, and ensure the `booking@jamupettransit.com` sender is authorized. Deploy the `verify-payment`, `mpesa-stk-callback`, and `mpesa-verify-receipt` Edge Functions after changing their code. Email delivery failures are logged and do not reverse a verified payment; the Paystack flow also reports when the email could not be sent.
 
+## Support form email delivery
+
+The `/support` form sends requests through the `support-request` Supabase Edge Function and Resend. To configure or repair delivery:
+
+1. In Resend, verify the `jamupettransit.com` sending domain and confirm `booking@jamupettransit.com` is an authorized sender. The support mailbox `support@jamupettransit.com` must also be able to receive mail.
+2. Set the Resend API key as a Supabase Edge Function secret (do not add it to a `VITE_*` frontend variable): `supabase secrets set RESEND_API_KEY=re_...`.
+3. Deploy the function: `supabase functions deploy support-request`.
+4. Submit the support form and check the browser Network panel for the `support-request` response if it fails. Supabase function logs and the Resend email log show the provider-side reason.
+
+The function sends to `support@jamupettransit.com` with the visitor's address as `Reply-To`. A success message is shown only after Resend accepts the message. For local Supabase development, set the same secret for the local Edge Function runtime and run the function stack; local email delivery still depends on reaching Resend.
+
 ## Build
 
 ```bash

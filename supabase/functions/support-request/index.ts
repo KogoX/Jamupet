@@ -57,22 +57,34 @@ serve(async (req: Request) => {
     const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
     const subject = `[${labels[requestType]}] Website support request`;
 
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendApiKey}` },
-      body: JSON.stringify({
+    let response: Response;
+    try {
+      response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendApiKey}` },
+        body: JSON.stringify({
         from: "Jamupet Transit Support <booking@jamupettransit.com>",
         to: ["support@jamupettransit.com"],
         reply_to: email,
         subject,
         html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#1c1917"><div style="background:#B35A38;color:#fff;padding:20px 24px"><h1 style="margin:0;font-size:20px">New website support request</h1></div><div style="padding:24px;border:1px solid #e7e5e4"><p><strong>Type:</strong> ${labels[requestType]}</p><p><strong>Name:</strong> ${safeName}</p><p><strong>Email:</strong> ${safeEmail}</p><p><strong>Phone:</strong> ${safePhone}</p><p><strong>Booking reference:</strong> ${safeReference}</p><hr style="border:0;border-top:1px solid #e7e5e4;margin:20px 0"><p style="white-space:normal;line-height:1.6">${safeMessage}</p></div></div>`,
         text: `New website support request\n\nType: ${labels[requestType]}\nName: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nBooking reference: ${bookingReference || "Not provided"}\n\nMessage:\n${message}`,
-      }),
-    });
-    const result = await response.json();
+        }),
+      });
+    } catch (deliveryError) {
+      console.error("Support email request could not reach Resend:", deliveryError);
+      throw new Error("Our email service could not be reached. Please try again shortly.");
+    }
+    const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       console.error("Support email delivery failed:", result);
-      throw new Error("Support email is temporarily unavailable.");
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("Our support email is not configured correctly. Please contact us at support@jamupettransit.com.");
+      }
+      if (response.status === 422) {
+        throw new Error("Our support email sender is not authorized. Please contact us at support@jamupettransit.com.");
+      }
+      throw new Error("Support email is temporarily unavailable. Please try again or contact support@jamupettransit.com.");
     }
 
     return new Response(JSON.stringify({ success: true }), {
