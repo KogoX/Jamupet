@@ -616,7 +616,6 @@ export default function MyBookingsPage() {
                 <h1>Jamupet Transit</h1>
                 <p>Premium Chauffeur & Transfer Services</p>
                 <p>Nairobi, Kenya</p>
-                <p>KRA PIN: P051XXXXXXX (Placeholder)</p>
               </div>
               <div class="invoice-details">
                 <h2>RECEIPT</h2>
@@ -637,23 +636,27 @@ export default function MyBookingsPage() {
               <table>
                 <tr>
                   <th>Service</th>
-                  <td>${booking.service_category || 'Premium Transfer'}</td>
+                  <td>${booking.service_category || booking.service_type || 'Not specified'}</td>
                 </tr>
                 <tr>
                   <th>Date & Time</th>
-                  <td>${booking.booking_date} at ${booking.pickup_time}</td>
+                  <td>${booking.booking_date || 'Not specified'}${booking.pickup_time ? ` at ${booking.pickup_time}` : ''}</td>
                 </tr>
                 <tr>
                   <th>Pickup</th>
-                  <td>${booking.pickup_location}</td>
+                  <td>${booking.pickup_location || 'Not specified'}</td>
                 </tr>
                 <tr>
                   <th>Destination</th>
-                  <td>${booking.destination_location}</td>
+                  <td>${booking.destination_location || 'Not specified'}</td>
                 </tr>
                 <tr>
                   <th>Vehicle Type</th>
-                  <td>${booking.vehicle_type || 'Executive Sedan'}</td>
+                  <td>${booking.vehicle_type || 'Not specified'}</td>
+                </tr>
+                <tr>
+                  <th>Passengers</th>
+                  <td>${Number(booking.passengers) > 0 ? booking.passengers : 'Not specified'}</td>
                 </tr>
               </table>
             </div>
@@ -667,11 +670,11 @@ export default function MyBookingsPage() {
                 </tr>
                 <tr>
                   <td>Trip Fare (${booking.payment_status === 'paid' ? 'Full Payment' : 'Reservation Deposit'})</td>
-                  <td style="text-align: right;">${booking.payment_method ? booking.payment_method.toUpperCase() : 'Card/Bank'} Payment</td>
+                  <td style="text-align: right;">${booking.payment_method ? booking.payment_method.toUpperCase() : 'Not recorded'}</td>
                 </tr>
                 <tr class="total-row">
                   <td>Amount Paid</td>
-                  <td style="text-align: right;">Ksh ${booking.payment_status === 'paid' ? booking.price_amount : (booking.price_amount * 0.2).toFixed(2)}</td>
+                  <td style="text-align: right;">${booking.payment_status === 'paid' ? formatKesFromCents(booking.total_price || booking.price_amount || 0) : formatKesFromCents(booking.price_amount || 0)}</td>
                 </tr>
               </table>
             </div>
@@ -718,7 +721,7 @@ export default function MyBookingsPage() {
         <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight">My Bookings</h1>
-            <p className="text-gray-500 text-sm mt-1">Track all your confirmed, pending, and completed rides.</p>
+            <p className="text-gray-500 text-sm mt-1">View your trip details, payment status, and booking updates.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -793,7 +796,7 @@ export default function MyBookingsPage() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
             {bookings.map((booking) => {
               const statusClass =
                 booking.status === "completed"
@@ -814,11 +817,11 @@ export default function MyBookingsPage() {
                         : "bg-yellow-50 text-yellow-700 border-yellow-200"
 
               return (
-                <article key={booking.id} id={`booking-${booking.id}`} className="bg-white rounded-xl border border-gray-200 shadow-[0_12px_34px_rgba(15,23,42,0.06)] p-5 sm:p-6 md:p-8 hover:shadow-[0_16px_40px_rgba(15,23,42,0.08)] transition-all duration-300 animate-fade-in">
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-100">
+                <article key={booking.id} id={`booking-${booking.id}`} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow animate-fade-in">
+                  <div className="flex flex-wrap items-start justify-between gap-2 mb-3 pb-3 border-b border-gray-100">
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900">{booking.service_category || "Ride Booking"}</h2>
-                      <p className="text-[10px] text-gray-400 font-mono mt-0.5 uppercase tracking-wider">ID: {booking.id}</p>
+                      <h2 className="text-base font-semibold text-gray-900">{booking.service_category || booking.service_type || "Ride Booking"}</h2>
+                      <p className="text-[10px] text-gray-400 font-mono mt-0.5 uppercase tracking-wider">#{booking.id.slice(0, 8).toUpperCase()}</p>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`px-2.5 py-0.5 text-xs font-semibold rounded border uppercase tracking-wider ${statusClass}`}>
@@ -922,13 +925,13 @@ export default function MyBookingsPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-5">
+                    <div className="space-y-3">
                       
                       {/* Trip details grid */}
-                      <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 sm:p-5">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+                      <div className="bg-gray-50/80 rounded-lg border border-gray-100 p-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm">
                           <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
                               <MapPin size={16} className="text-blue-500" />
                             </div>
                             <div>
@@ -937,7 +940,7 @@ export default function MyBookingsPage() {
                             </div>
                           </div>
                           <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-red-50 flex items-center justify-center shrink-0">
                               <MapPin size={16} className="text-red-500" />
                             </div>
                             <div>
@@ -946,7 +949,7 @@ export default function MyBookingsPage() {
                             </div>
                           </div>
                           <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
                               <Calendar size={16} className="text-[#C5A059]" />
                             </div>
                             <div>
@@ -955,7 +958,7 @@ export default function MyBookingsPage() {
                             </div>
                           </div>
                           <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
                               <Car size={16} className="text-gray-500" />
                             </div>
                             <div>
@@ -964,12 +967,12 @@ export default function MyBookingsPage() {
                             </div>
                           </div>
                           <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
                               <Users size={16} className="text-gray-500" />
                             </div>
                             <div>
                               <p className="text-xs text-gray-400 font-medium uppercase">Passengers</p>
-                              <p className="font-semibold text-gray-900 mt-0.5">{booking.passengers || 1} pax</p>
+                              <p className="font-semibold text-gray-900 mt-0.5">{Number(booking.passengers) > 0 ? `${booking.passengers} ${Number(booking.passengers) === 1 ? 'passenger' : 'passengers'}` : 'Not specified'}</p>
                             </div>
                           </div>
                           {booking.duration && booking.duration !== "Full Day" && (
