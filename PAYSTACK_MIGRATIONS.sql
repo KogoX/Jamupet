@@ -67,6 +67,7 @@ ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS refund_eligible_at TIMESTAM
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS refund_due_at TIMESTAMP WITH TIME ZONE;
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS refund_processed_at TIMESTAMP WITH TIME ZONE;
 ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS refund_reference VARCHAR(100);
+ALTER TABLE public.bookings ADD COLUMN IF NOT EXISTS admin_action_history JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 -- Create index for payment status
 CREATE INDEX IF NOT EXISTS idx_bookings_payment_status ON public.bookings(payment_status);

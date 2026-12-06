@@ -4,11 +4,13 @@ import DriverAssignmentModal from './DriverAssignmentModal'
 import { useBookings, formatCurrency, formatDateTime, getBookingDateTimeValue, getFirstValue, getStatusBadgeClass, getStatusLabel } from '../../hooks/useBookings'
 
 export default function BookingModal({ booking, isOpen, onClose, onStatusChange, canAssignDriver = false }) {
-  const { updateBookingStatus, updateBookingQuote, confirmCashPayment } = useBookings()
+  const { updateAdminBookingStatus, reverseBookingPayment, updateBookingQuote, confirmCashPayment } = useBookings()
   const [actionLoading, setActionLoading] = useState(null)
   const [error, setError] = useState(null)
   const [assignmentOpen, setAssignmentOpen] = useState(false)
   const [quoteAmountKes, setQuoteAmountKes] = useState('')
+  const [adminReason, setAdminReason] = useState('')
+  const [nextStatus, setNextStatus] = useState('')
 
   const bookingId = booking?.id ? `#${booking.id.slice(0, 6).toUpperCase()}` : '—'
   const customerName = getFirstValue(booking, ['customer_name', 'customerName', 'customer.full_name', 'customer.name', 'full_name', 'name', 'profiles.full_name', 'user.full_name'], 'Unknown')
@@ -45,6 +47,8 @@ export default function BookingModal({ booking, isOpen, onClose, onStatusChange,
     if (!isOpen) return
     setError(null)
     setQuoteAmountKes(totalFareCents ? String(Number(totalFareCents) / 100) : '')
+    setNextStatus(booking?.status || 'pending')
+    setAdminReason('')
   }, [isOpen, booking?.id, totalFareCents])
 
   const pickupDateTime = useMemo(() => {
@@ -57,7 +61,7 @@ export default function BookingModal({ booking, isOpen, onClose, onStatusChange,
     setError(null)
     setActionLoading(newStatus)
     try {
-      const updated = await updateBookingStatus(booking.id, newStatus)
+      const updated = await updateAdminBookingStatus(booking.id, newStatus, adminReason.trim() || 'Admin status update')
       if (onStatusChange) onStatusChange({ ...booking, ...updated })
     } catch (err) {
       setError(err.message)
@@ -80,8 +84,44 @@ export default function BookingModal({ booking, isOpen, onClose, onStatusChange,
     }
   }
 
+  const handleAdminStatusChange = async (event) => {
+    event.preventDefault()
+    if (!booking?.id || !adminReason.trim()) return
+    setError(null)
+    setActionLoading('admin-status')
+    try {
+      const updated = await updateAdminBookingStatus(booking.id, nextStatus, adminReason.trim())
+      if (onStatusChange) onStatusChange({ ...booking, ...updated })
+      setAdminReason('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handlePaymentReversal = async () => {
+    if (!booking?.id || !adminReason.trim()) {
+      setError('Enter a reason before reversing the payment.')
+      return
+    }
+    const confirmed = window.confirm('Reverse this booking payment? This sends an eligible online refund or records a cash repayment due.')
+    if (!confirmed) return
+    setError(null)
+    setActionLoading('reverse')
+    try {
+      const updated = await reverseBookingPayment(booking.id, adminReason.trim())
+      if (onStatusChange) onStatusChange({ ...booking, ...updated })
+      setAdminReason('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
   const confirmCancel = async () => {
-    const confirmed = window.confirm('Cancel this booking? This action cannot be undone.')
+    const confirmed = window.confirm('Cancel this booking? The change will be recorded in the admin history.')
     if (!confirmed) return
     await handleStatusUpdate('cancelled')
   }
@@ -242,6 +282,33 @@ export default function BookingModal({ booking, isOpen, onClose, onStatusChange,
             </div>
           </div>
 
+          <section className="rounded-xl border border-stone-200 bg-stone-50 p-4">
+            <h3 className="text-sm font-semibold text-gray-900">Admin adjustments</h3>
+            <p className="mt-1 text-xs text-gray-600">Changes are recorded with your reason. Use this for documented service issues or customer misunderstandings.</p>
+            <form onSubmit={handleAdminStatusChange} className="mt-3 space-y-3">
+              <label className="block text-xs font-medium text-gray-600">Booking status
+                <select value={nextStatus} onChange={(event) => setNextStatus(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900">
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="assigned">Assigned</option>
+                  <option value="en_route">En route</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </label>
+              <label className="block text-xs font-medium text-gray-600">Reason (required)
+                <textarea value={adminReason} onChange={(event) => setAdminReason(event.target.value)} rows={2} maxLength={500} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900" placeholder="For example: driver vehicle fault, trip not completed" />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={actionLoading === 'admin-status' || !adminReason.trim()} className="rounded-lg bg-stone-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{actionLoading === 'admin-status' ? 'Saving…' : 'Save status'}</button>
+                {['paid', 'reservation_paid'].includes(paymentStatus) && booking.status === 'cancelled' && !['refunded', 'refund_pending', 'cash_repayment_due'].includes(booking.refund_status) && (
+                  <button type="button" onClick={handlePaymentReversal} disabled={actionLoading === 'reverse' || !adminReason.trim()} className="rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">{actionLoading === 'reverse' ? 'Reversing…' : 'Reverse payment'}</button>
+                )}
+              </div>
+            </form>
+            {booking.refund_status && booking.refund_status !== 'none' && <p className="mt-3 text-xs text-gray-600">Refund / repayment status: <strong>{booking.refund_status}</strong>{booking.refund_reference ? ` · ${booking.refund_reference}` : ''}</p>}
+          </section>
+
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
 
@@ -275,6 +342,20 @@ export default function BookingModal({ booking, isOpen, onClose, onStatusChange,
               >
                 {actionLoading === 'cash' ? 'Confirming...' : paymentStage === 'final' ? 'Confirm Cash Balance' : 'Confirm Cash Payment'}
               </button>
+            )}
+            {booking.admin_action_history?.length > 0 && (
+              <details className="w-full rounded-lg border border-stone-200 p-3 text-left">
+                <summary className="cursor-pointer text-sm font-semibold text-stone-700">Admin history ({booking.admin_action_history.length})</summary>
+                <ul className="mt-3 space-y-2 text-xs text-stone-600">
+                  {[...booking.admin_action_history].reverse().map((entry, index) => (
+                    <li key={`${entry.at || 'history'}-${index}`} className="border-t border-stone-100 pt-2">
+                      <p className="font-semibold text-stone-800">{entry.action === 'payment_reversal' ? 'Payment reversal' : 'Status update'} · {entry.actor_role || 'Admin'}</p>
+                      <p>{entry.from || entry.previous_status || '—'}{entry.to ? ` → ${entry.to}` : ''} · {entry.reason}</p>
+                      {entry.at && <p>{formatDateTime(entry.at)}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
             <button
               type="button"
