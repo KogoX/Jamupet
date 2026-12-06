@@ -30,6 +30,10 @@ export default function AdminLogin() {
       setError(null)
       setLoading(true)
       const { role: resolvedRole } = await signInAdmin(email, password)
+      if (resolvedRole === 'driver') {
+        navigate('/driver/login', { replace: true })
+        return
+      }
       const destination = ROLE_ROUTES[resolvedRole] ?? '/admin/login'
       navigate(destination, { replace: true })
     } catch (err) {

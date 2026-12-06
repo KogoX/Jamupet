@@ -4,7 +4,7 @@ import { useAdminAuth } from '../../context/AdminAuthContext'
 /**
  * Protects admin routes based on allowedRoles
  */
-export function ProtectedAdminRoute({ children, allowedRoles = [] }) {
+export function ProtectedAdminRoute({ children, allowedRoles = [], loginPath = '/admin/login' }) {
   const { role, loading, error } = useAdminAuth()
 
   if (loading) {
@@ -25,7 +25,7 @@ export function ProtectedAdminRoute({ children, allowedRoles = [] }) {
           <h2 className="text-lg font-bold mb-2">Authentication Error</h2>
           <p>{error}</p>
           <div className="mt-6">
-            <button onClick={() => window.location.href = '/admin/login'} className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+              <button onClick={() => window.location.href = loginPath} className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
               Return to Login
             </button>
           </div>
@@ -35,7 +35,7 @@ export function ProtectedAdminRoute({ children, allowedRoles = [] }) {
   }
 
   if (!role || !allowedRoles.includes(role)) {
-    return <Navigate to="/admin/login" replace />
+    return <Navigate to={loginPath} replace />
   }
 
   return children

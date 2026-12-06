@@ -32,6 +32,7 @@ import AccountSettingsPage from "./pages/AccountSettingsPage";
 import ResetPassword from "./pages/ResetPassword";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import AdminLogin from "./pages/admin/AdminLogin";
+import DriverLogin from "./pages/admin/DriverLogin";
 import AdminHome from "./pages/admin/AdminHome";
 import BookingsManagement from "./pages/admin/BookingsManagement";
 import DriversManagement from "./pages/admin/DriversManagement";
@@ -160,6 +161,7 @@ function AppContent({ isLoading }) {
 
           {/* ADMIN ROUTES */}
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/driver/login" element={<DriverLogin />} />
           <Route
             path="/admin"
             element={
@@ -211,7 +213,7 @@ function AppContent({ isLoading }) {
           <Route
             path="/driver"
             element={
-              <ProtectedAdminRoute allowedRoles={["driver"]}>
+              <ProtectedAdminRoute allowedRoles={["driver"]} loginPath="/driver/login">
                 <DriverTrips />
               </ProtectedAdminRoute>
             }

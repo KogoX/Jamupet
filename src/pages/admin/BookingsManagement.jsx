@@ -42,7 +42,8 @@ const resolvePaymentSummary = (booking) => {
   const method = getFirstValue(booking, ['payment_method', 'paymentMethod'], '—')
   const status = getFirstValue(booking, ['payment_status', 'paymentStatus'], '—')
   const stage = getFirstValue(booking, ['payment_stage', 'paymentStage'], '—')
-  return { method, status, stage }
+  const confirmedAt = getFirstValue(booking, ['paid_at', 'payment_confirmed_at'], '')
+  return { method, status, stage, confirmedAt }
 }
 
 const resolveBookingId = (booking) => (booking?.id ? `#${booking.id.slice(0, 6).toUpperCase()}` : '—')
@@ -422,6 +423,9 @@ export default function BookingsManagement() {
                           <div className="font-semibold">{paymentSummary.method}</div>
                           <div className="text-gray-500">{paymentSummary.status}</div>
                           <div className="text-gray-400">{paymentSummary.stage}</div>
+                          {paymentSummary.method === 'cash' && paymentSummary.status === 'paid' && (
+                            <div className="mt-1 text-emerald-700">Cash received{paymentSummary.confirmedAt ? ` · ${formatDateTime(paymentSummary.confirmedAt)}` : ''}</div>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <button

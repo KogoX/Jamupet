@@ -4,6 +4,7 @@ import AdminLayout from '../../components/admin/AdminLayout'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 import { supabase } from '../../lib/supabase'
 import { fetchUserProfiles, formatCurrency, formatDateTime, getFirstValue, mergeBookingsWithProfiles } from '../../hooks/useBookings'
+import { useBookings } from '../../hooks/useBookings'
 
 const STATUS_COLORS = {
   available: 'bg-green-100 text-green-700 border-green-200',
@@ -13,12 +14,14 @@ const STATUS_COLORS = {
 
 export default function DriverTrips() {
   const { user } = useAdminAuth()
+  const { confirmCashPayment } = useBookings()
   const [driver, setDriver] = useState(null)
   const [activeAssignment, setActiveAssignment] = useState(null)
   const [history, setHistory] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [actionLoading, setActionLoading] = useState(false)
+  const [cashLoading, setCashLoading] = useState(false)
   const [currentTime, setCurrentTime] = useState(Date.now())
 
   useEffect(() => {
@@ -274,6 +277,20 @@ export default function DriverTrips() {
     }
   }
 
+  const handleConfirmCash = async () => {
+    if (!activeBooking?.id || activeBooking.payment_method !== 'cash') return
+    if (!window.confirm('Confirm that you received the cash payment for this trip?')) return
+    try {
+      setCashLoading(true)
+      await confirmCashPayment(activeBooking.id)
+      await loadDashboard()
+    } catch (err) {
+      alert(`Unable to confirm cash payment: ${err.message}`)
+    } finally {
+      setCashLoading(false)
+    }
+  }
+
   const performance = driver?.driver_performance?.[0] || {}
 
   const activeBooking = activeAssignment?.bookings
@@ -286,6 +303,15 @@ export default function DriverTrips() {
   const activeCustomerEmail = activeBooking
     ? getFirstValue(activeBooking, ['customer_email', 'customerEmail', 'email'], '')
     : ''
+
+  useEffect(() => {
+    if (!driver?.id || !user?.id) return
+    const channel = supabase
+      .channel(`driver-booking-updates-${driver.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => loadDashboard())
+      .subscribe()
+    return () => supabase.removeChannel(channel)
+  }, [driver?.id, user?.id, loadDashboard])
   
   // Calculate completed trips and total earnings dynamically from history to ensure 100% correctness and synchronization
   const tripsCompleted = useMemo(() => {
@@ -439,6 +465,16 @@ export default function DriverTrips() {
                             : activeBooking.payment_status?.replace('_', ' ') || "Unpaid"}
                       </span>
                     </div>
+
+                    {activeBooking.payment_method === 'cash' && !['paid', 'reservation_paid'].includes(activeBooking.payment_status) && (
+                      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                        <p className="text-xs font-semibold text-amber-900">Cash payment</p>
+                        <p className="mt-1 text-xs text-amber-800">Collect the cash due for this payment stage. Confirm it here after receiving the amount.</p>
+                        <button type="button" onClick={handleConfirmCash} disabled={cashLoading} className="mt-3 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50">
+                          {cashLoading ? 'Saving…' : 'Confirm cash received'}
+                        </button>
+                      </div>
+                    )}
 
                     {activeBooking && (
                       <div className="border-t border-gray-200 pt-3">

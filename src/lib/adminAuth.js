@@ -100,6 +100,29 @@ export async function signInAdmin(email, password) {
   }
 }
 
+export async function signInDriver(email, password) {
+  const { data, error } = await supabaseAuth.signInWithPassword({ email, password })
+  if (error) {
+    const normalizedMessage = error.message?.toLowerCase().includes('invalid login credentials')
+      ? INVALID_CREDENTIALS_MESSAGE
+      : error.message
+    throw new Error(normalizedMessage)
+  }
+
+  if (!data?.user) throw new Error(INVALID_CREDENTIALS_MESSAGE)
+
+  try {
+    const { adminUser, role } = await getAdminProfile()
+    if (role !== 'driver') throw new Error('This account does not have driver portal access.')
+    localStorage.setItem('jamupet-driver-session-expiry', String(Date.now() + 2 * 24 * 60 * 60 * 1000))
+    return { user: data.user, role, adminId: adminUser?.id ?? null }
+  } catch (err) {
+    await supabaseAuth.signOut()
+    localStorage.removeItem('jamupet-driver-session-expiry')
+    throw new Error(err.message)
+  }
+}
+
 export async function signOutAdmin() {
   const { error } = await supabaseAuth.signOut()
   if (error) throw error

@@ -352,14 +352,14 @@ export function useBookings() {
 	    }
 	  }, [])
 
-	  const confirmCashPayment = useCallback(async (bookingId) => {
+  const confirmCashPayment = useCallback(async (bookingId) => {
 	    try {
 	      setError(null)
 	      setLoading(true)
 
 	      const { data: booking, error: bookingError } = await supabase
 	        .from('bookings')
-	        .select('id, payment_stage, payment_status, payment_reference')
+        .select('id, user_id, total_price, total_fare, price_amount, payment_stage, payment_status, payment_method, payment_reference')
 	        .eq('id', bookingId)
 	        .single()
 
@@ -374,23 +374,47 @@ export function useBookings() {
 	        .limit(1)
 	        .maybeSingle()
 
-	      const stage = normalizePaymentStage(payment?.payment_stage || booking?.payment_stage)
+      const isCashSelected = booking.payment_method === 'cash' || payment?.id
+      if (!isCashSelected) throw new Error('This booking is not marked for cash payment.')
+      const stage = payment?.payment_stage
+        ? normalizePaymentStage(payment.payment_stage)
+        : booking.payment_status === 'reservation_paid'
+          ? 'final'
+          : normalizePaymentStage(booking?.payment_stage || 'reservation')
 	      const nextPaymentStatus = getCompletedPaymentStatus(stage)
 
 	      if (payment?.id) {
-	        await supabase
+        const { error: paymentUpdateError } = await supabase
 	          .from('payments')
-	          .update({ status: 'completed', paid_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          .update({ status: 'completed', paid_at: new Date().toISOString(), updated_at: new Date().toISOString() })
 	          .eq('id', payment.id)
+        if (paymentUpdateError) throw paymentUpdateError
+      } else {
+        const amount = stage === 'final'
+          ? Math.max(0, Number(booking.total_fare ?? booking.total_price ?? 0) - Number(booking.price_amount ?? 0))
+          : Number(booking.price_amount ?? booking.total_price ?? booking.total_fare ?? 0)
+        const reference = booking.payment_reference || `cash_${booking.id}_${stage}`
+        const { error: paymentInsertError } = await supabase.from('payments').insert({
+          booking_id: booking.id,
+          user_id: booking.user_id,
+          amount: Math.round(amount),
+          payment_method: 'cash',
+          payment_stage: stage,
+          reference,
+          status: 'completed',
+          ...(stage === 'final' ? { paid_at: new Date().toISOString() } : {})
+        })
+        if (paymentInsertError && paymentInsertError.code !== '23505') throw paymentInsertError
 	      }
 
-	      const { data: updatedBooking, error: updateError } = await supabase
+      const { data: updatedBooking, error: updateError } = await supabase
 	        .from('bookings')
 	        .update({
 	          payment_status: nextPaymentStatus,
 	          payment_method: 'cash',
 	          payment_stage: stage,
-	          payment_reference: payment?.reference || booking.payment_reference,
+          payment_reference: payment?.reference || booking.payment_reference || `cash_${booking.id}_${stage}`,
+          payment_confirmed_at: new Date().toISOString(),
 	          updated_at: new Date().toISOString()
 	        })
 	        .eq('id', bookingId)
@@ -424,11 +448,31 @@ export function useBookings() {
     }
   }, [])
 
+  const updateAdminBookingStatus = useCallback(async (bookingId, newStatus, reason) => {
+    const { data, error } = await supabase.functions.invoke('admin-booking-action', {
+      body: { action: 'update_status', bookingId, status: newStatus, reason }
+    })
+    if (error) throw new Error(error.message || 'Unable to update booking status.')
+    if (!data?.success) throw new Error(data?.error || 'Unable to update booking status.')
+    return data.booking
+  }, [])
+
+  const reverseBookingPayment = useCallback(async (bookingId, reason) => {
+    const { data, error } = await supabase.functions.invoke('admin-booking-action', {
+      body: { action: 'reverse_payment', bookingId, reason }
+    })
+    if (error) throw new Error(error.message || 'Unable to reverse payment.')
+    if (!data?.success) throw new Error(data?.error || 'Unable to reverse payment.')
+    return data.booking
+  }, [])
+
   return {
     loading,
 	    error,
 	    fetchBookings,
 	    updateBookingStatus,
+	    updateAdminBookingStatus,
+	    reverseBookingPayment,
 	    updateBookingQuote,
 	    confirmCashPayment,
 	    subscribeToBookings

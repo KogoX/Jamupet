@@ -180,7 +180,7 @@ export default function Footer() {
             <div className="flex gap-6">
               <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
               <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-              <span onClick={() => navigate("/about#careers")} className="hover:text-[#C5A059] cursor-pointer transition-colors font-bold">Driver Portal</span>
+              <Link to="/driver" className="hover:text-[#C5A059] transition-colors font-bold">Driver Portal</Link>
             </div>
           </div>
 

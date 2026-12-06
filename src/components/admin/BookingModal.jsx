@@ -266,14 +266,14 @@ export default function BookingModal({ booking, isOpen, onClose, onStatusChange,
             >
               {actionLoading === 'completed' ? 'Updating...' : 'Mark as Completed'}
             </button>
-            {paymentMethod === 'cash' && ['reservation_pending', 'final_pending'].includes(paymentStatus) && (
+            {paymentMethod === 'cash' && paymentStatus !== 'paid' && ['reservation_pending', 'final_pending'].includes(paymentStatus) && (
               <button
                 type="button"
                 onClick={handleCashConfirmation}
                 disabled={actionLoading === 'cash'}
                 className="rounded-md bg-[#B35A38] px-3 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
               >
-                {actionLoading === 'cash' ? 'Confirming...' : 'Confirm Cash Payment'}
+                {actionLoading === 'cash' ? 'Confirming...' : paymentStage === 'final' ? 'Confirm Cash Balance' : 'Confirm Cash Payment'}
               </button>
             )}
             <button

@@ -52,6 +52,24 @@ export function AdminAuthProvider({ children }) {
         const { adminUser, role: resolvedRole } = await getAdminProfile()
         if (!isMounted) return
 
+        if (resolvedRole === 'driver') {
+          const driverExpiry = Number(localStorage.getItem('jamupet-driver-session-expiry'))
+          if (driverExpiry && Date.now() >= driverExpiry) {
+            localStorage.removeItem('jamupet-driver-session-expiry')
+            setUser(null)
+            setRole(null)
+            setAdminId(null)
+            activeFetchUserIdRef.current = null
+            await supabaseAuth.signOut()
+            return
+          }
+          if (!driverExpiry) {
+            localStorage.setItem('jamupet-driver-session-expiry', String(Date.now() + 2 * 24 * 60 * 60 * 1000))
+          }
+        } else {
+          localStorage.removeItem('jamupet-driver-session-expiry')
+        }
+
         setUser(sessionUser)
         setRole(resolvedRole)
         setAdminId(adminUser?.id ?? null)
@@ -93,6 +111,7 @@ export function AdminAuthProvider({ children }) {
     setAdminId(null)
     setError(null)
     activeFetchUserIdRef.current = null
+    localStorage.removeItem('jamupet-driver-session-expiry')
     setLoading(false)
 
     // Execute background network sign-out so that the user session is successfully ended on Supabase without blocking the UI
