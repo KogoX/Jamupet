@@ -11,6 +11,7 @@ export default function Footer() {
   
   const [email, setEmail] = useState("");
   const [subStatus, setSubStatus] = useState("idle");
+  const [whatsAppSide, setWhatsAppSide] = useState("right");
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -188,15 +189,29 @@ export default function Footer() {
       </footer>
 
       {/* GLOBAL FLOATING WHATSAPP BUTTON */}
-      <button
-        onClick={handleWhatsAppChat}
-        className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-[0_0_20px_rgba(37,211,102,0.3)] hover:scale-110 hover:shadow-[0_0_30px_rgba(37,211,102,0.5)] transition-all duration-300 flex items-center justify-center group"
-      >
-        <MessageCircle size={28} />
-        <span className="absolute right-16 bg-white text-black text-xs font-bold px-4 py-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-xl transform group-hover:-translate-x-2">
+      <div className={`fixed bottom-20 sm:bottom-6 ${whatsAppSide === 'right' ? 'right-3 sm:right-6' : 'left-3 sm:left-6'} z-50 flex items-center gap-1.5`}>
+        <button
+          type="button"
+          onClick={handleWhatsAppChat}
+          aria-label="Chat with Jamupet Transit on WhatsApp"
+          className="bg-[#25D366] text-white p-2.5 sm:p-4 rounded-full shadow-[0_0_16px_rgba(37,211,102,0.25)] hover:scale-105 transition-transform duration-200 flex items-center justify-center group"
+        >
+          <MessageCircle size={21} className="sm:hidden" />
+          <MessageCircle size={26} className="hidden sm:block" />
+          <span className={`absolute bottom-12 sm:bottom-auto ${whatsAppSide === 'right' ? 'right-0 sm:right-16' : 'left-0 sm:left-16'} bg-white text-black text-xs font-bold px-3 py-2 rounded-lg opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none shadow-xl`}>
           Chat with us
-        </span>
-      </button>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setWhatsAppSide((side) => side === 'right' ? 'left' : 'right')}
+          aria-label={`Move WhatsApp button to the ${whatsAppSide === 'right' ? 'left' : 'right'} side`}
+          title="Move chat button"
+          className="h-7 w-7 sm:h-8 sm:w-8 rounded-full border border-white/70 bg-black/65 text-white text-sm shadow hover:bg-black/85"
+        >
+          ↔
+        </button>
+      </div>
     </>
   );
 }
