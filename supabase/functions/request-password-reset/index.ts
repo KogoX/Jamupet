@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
-    const appUrl = Deno.env.get("APP_URL") || "https://www.jamupettransit.com";
+    const appUrl = "https://jamupettransit.com";
     if (!supabaseUrl || !serviceRoleKey || !resendApiKey) {
       console.error("Password reset email is missing server configuration.");
       return json({ error: "Password reset email is temporarily unavailable. Please try again shortly." }, 500);

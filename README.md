@@ -57,7 +57,7 @@ The function sends to `support@jamupettransit.com` with the visitor's address as
 
 ## Password reset email
 
-Password reset requests are handled by the `request-password-reset` Supabase Edge Function. It creates a single-use recovery link through Supabase Auth and sends a Jamupet Transit branded email through Resend. Configure `RESEND_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` as Edge Function secrets (never expose the service role key to the browser). Set `APP_URL` to the production app origin when it differs from `https://www.jamupettransit.com`, then deploy with `supabase functions deploy request-password-reset`. Add local development origins to the function's redirect allowlist logic if testing reset emails locally. Supabase Auth's configured recovery-link expiry determines how long each link remains valid.
+Password reset requests are handled by the `request-password-reset` Supabase Edge Function. It creates a single-use recovery link through Supabase Auth and sends a Jamupet Transit branded email through Resend. The recovery destination is pinned to `https://jamupettransit.com/reset-password`. Configure `RESEND_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` as Edge Function secrets (never expose the service role key to the browser), deploy with `supabase functions deploy request-password-reset`, and add `https://jamupettransit.com/**` to the production Supabase project's Auth URL Configuration redirect allow list (also add `https://www.jamupettransit.com/**` if the `www` host is used). Supabase Auth's configured recovery-link expiry determines how long each link remains valid.
 
 ## Build
 

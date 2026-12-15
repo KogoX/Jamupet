@@ -115,7 +115,7 @@ export function useAuth() {
     try {
       setError(null)
       const { data, error } = await supabase.functions.invoke('request-password-reset', {
-        body: { email, redirectTo: `${window.location.origin}/reset-password` }
+        body: { email, redirectTo: 'https://jamupettransit.com/reset-password' }
       })
       if (error) throw error
       if (data?.error) throw new Error(data.error)
