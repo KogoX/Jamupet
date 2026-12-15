@@ -55,6 +55,10 @@ The `/support` form sends requests through the `support-request` Supabase Edge F
 
 The function sends to `support@jamupettransit.com` with the visitor's address as `Reply-To`. A success message is shown only after Resend accepts the message. For local Supabase development, set the same secret for the local Edge Function runtime and run the function stack; local email delivery still depends on reaching Resend.
 
+## Password reset email
+
+Password reset requests are handled by the `request-password-reset` Supabase Edge Function. It creates a single-use recovery link through Supabase Auth and sends a Jamupet Transit branded email through Resend. Configure `RESEND_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` as Edge Function secrets (never expose the service role key to the browser). Set `APP_URL` to the production app origin when it differs from `https://www.jamupettransit.com`, then deploy with `supabase functions deploy request-password-reset`. Add local development origins to the function's redirect allowlist logic if testing reset emails locally. Supabase Auth's configured recovery-link expiry determines how long each link remains valid.
+
 ## Build
 
 ```bash

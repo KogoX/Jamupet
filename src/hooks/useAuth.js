@@ -114,10 +114,12 @@ export function useAuth() {
   const resetPassword = async (email) => {
     try {
       setError(null)
-      const { error } = await supabaseAuth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`
+      const { data, error } = await supabase.functions.invoke('request-password-reset', {
+        body: { email, redirectTo: `${window.location.origin}/reset-password` }
       })
       if (error) throw error
+      if (data?.error) throw new Error(data.error)
+      return data
     } catch (err) {
       setError(err.message)
       throw err

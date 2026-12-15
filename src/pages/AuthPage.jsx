@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader, Apple } from 'lucide-react'
+import { AlertCircle, Loader, Apple, X, Mail, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { mountGoogleSignInButton } from '../components/GoogleOneTap'
 
@@ -15,9 +15,11 @@ export default function AuthPage() {
   const requestedReturnTo = location.state?.from || searchParams.get('returnTo') || '/booking'
   const returnTo = requestedReturnTo.startsWith('/') && !requestedReturnTo.startsWith('//') ? requestedReturnTo : '/booking'
   const [isSignUp, setIsSignUp] = useState(modeParam === 'signup' ? true : false)
-  const [resetMessage, setResetMessage] = useState(null)
   const [resetError, setResetError] = useState(null)
   const [isResetting, setIsResetting] = useState(false)
+  const [showResetDialog, setShowResetDialog] = useState(false)
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetSent, setResetSent] = useState(false)
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -70,9 +72,6 @@ export default function AuthPage() {
     if (formErrors[name]) {
       setFormErrors(prev => ({ ...prev, [name]: null }))
     }
-    if (resetError) {
-      setResetError(null)
-    }
   }
 
   const handleSubmit = async (e) => {
@@ -97,18 +96,24 @@ export default function AuthPage() {
     }
   }
 
-  const handleResetPassword = async () => {
-    if (!formData.email.trim()) {
-      setResetError('Enter your email to receive a reset link')
+  const openResetDialog = () => {
+    setResetEmail(formData.email)
+    setResetError(null)
+    setResetSent(false)
+    setShowResetDialog(true)
+  }
+
+  const handleResetPassword = async (event) => {
+    event.preventDefault()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail.trim())) {
+      setResetError('Enter a valid email address')
       return
     }
-
     setIsResetting(true)
-    setResetMessage(null)
     setResetError(null)
     try {
-      await resetPassword(formData.email)
-      setResetMessage('Password reset link sent. Check your inbox to continue.')
+      await resetPassword(resetEmail.trim())
+      setResetSent(true)
     } catch (err) {
       setResetError(err.message || 'Failed to send reset link')
     } finally {
@@ -186,18 +191,6 @@ export default function AuthPage() {
               </div>
             )}
 
-            {resetMessage && (
-              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                {resetMessage}
-              </div>
-            )}
-
-            {resetError && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
-                {resetError}
-              </div>
-            )}
-
             {/* Full Name (Sign Up Only) */}
             {isSignUp && (
               <div>
@@ -257,7 +250,7 @@ export default function AuthPage() {
                 <div className="flex justify-end mt-2">
                   <button
                     type="button"
-                    onClick={handleResetPassword}
+                    onClick={openResetDialog}
                     disabled={isResetting || isSubmitting || loading}
                     className="text-xs font-semibold text-[#9b512f] hover:underline disabled:opacity-60"
                   >
@@ -337,7 +330,6 @@ export default function AuthPage() {
                     setFormData({ email: '', password: '', fullName: '', confirmPassword: '' })
                     setFormErrors({})
                     setAcceptedTerms(false)
-                    setResetMessage(null)
                     setResetError(null)
                   }}
                   className="text-[#9b512f] font-bold hover:underline"
@@ -351,6 +343,41 @@ export default function AuthPage() {
         </div>
 
       </div>
+
+      {showResetDialog && (
+        <div className="fixed inset-0 z-[2000] flex items-start justify-center overflow-y-auto bg-black/55 px-4 py-8 backdrop-blur-[2px] sm:pt-16" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !isResetting) setShowResetDialog(false)
+        }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="reset-dialog-title" className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+            <button type="button" aria-label="Close password reset" onClick={() => setShowResetDialog(false)} disabled={isResetting} className="absolute right-5 top-5 rounded-full p-1 text-stone-400 transition hover:bg-stone-100 hover:text-stone-800 disabled:opacity-50">
+              <X size={23} />
+            </button>
+            {resetSent ? (
+              <div className="pr-5">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><CheckCircle2 size={25} /></div>
+                <h2 id="reset-dialog-title" className="text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl">Check your mailbox</h2>
+                <p className="mt-4 text-base leading-7 text-stone-500">If an account exists for <span className="font-medium text-stone-700">{resetEmail}</span>, we’ve sent a link to reset your password. Check your inbox and spam folder, then follow the link to choose a new password.</p>
+                <button type="button" onClick={() => setShowResetDialog(false)} className="mt-7 w-full rounded-xl bg-[#B35A38] px-5 py-3 font-semibold text-white transition hover:bg-[#984727]">Got it</button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#B35A38]/10 text-[#9b512f]"><Mail size={23} /></div>
+                <h2 id="reset-dialog-title" className="pr-6 text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl">Reset your password</h2>
+                <p className="mt-2 text-sm leading-6 text-stone-500">Enter the email address linked to your Jamupet Transit account and we’ll send you a reset link.</p>
+                <form onSubmit={handleResetPassword} className="mt-6 space-y-4">
+                  <label htmlFor="reset-email" className="sr-only">Email address</label>
+                  <input id="reset-email" type="email" autoComplete="email" autoFocus required value={resetEmail} onChange={(event) => { setResetEmail(event.target.value); setResetError(null) }} placeholder="you@example.com" className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10" />
+                  {resetError && <p role="alert" className="flex items-start gap-2 text-sm text-red-700"><AlertCircle size={17} className="mt-0.5 shrink-0" />{resetError}</p>}
+                  <button type="submit" disabled={isResetting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B35A38] px-5 py-3 font-semibold text-white transition hover:bg-[#984727] disabled:cursor-not-allowed disabled:opacity-60">
+                    {isResetting ? <><Loader size={18} className="animate-spin" />Sending link…</> : 'Send reset link'}
+                  </button>
+                </form>
+                <p className="mt-5 text-center text-xs text-stone-500">New to Jamupet Transit? <button type="button" onClick={() => { setShowResetDialog(false); setIsSignUp(true) }} className="font-semibold text-[#9b512f] hover:underline">Create an account</button></p>
+              </>
+            )}
+          </section>
+        </div>
+      )}
     </section>
   )
 }
