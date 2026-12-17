@@ -82,4 +82,14 @@
       <image:caption>Book a luxury ride with Jamupet Transit</image:caption>
     </image:image>
   </url>
+  <url>
+    <loc>https://www.jamupettransit.com/team</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.jamupettransit.com/support</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

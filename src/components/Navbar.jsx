@@ -230,9 +230,11 @@ export default function Navbar() {
         <div className="flex-1 overflow-hidden px-5 pt-5">
           <nav aria-label="Mobile navigation" className="divide-y divide-white/[0.08]">
             <Link to="/" onClick={() => setIsOpen(false)} className="flex h-12 items-center text-[17px] font-medium text-white hover:text-[#C5A059]">Home</Link>
-            <Link to="/about" onClick={() => setIsOpen(false)} className="flex h-12 items-center text-[17px] font-medium text-white hover:text-[#C5A059]">About Us</Link>
+            <Link to="/about" onClick={() => setIsOpen(false)} className="flex h-12 items-center text-[17px] font-medium text-white hover:text-[#C5A059]">Who We Are</Link>
+            <Link to="/team" onClick={() => setIsOpen(false)} className="flex h-12 items-center text-[17px] font-medium text-white hover:text-[#C5A059]">Our Team</Link>
             <Link to="/services" onClick={() => setIsOpen(false)} className="flex h-12 items-center justify-between text-[17px] font-medium text-white hover:text-[#C5A059]">Our Services <ChevronDown size={17} className="text-[#C5A059]" /></Link>
             <Link to="/destinations" onClick={() => setIsOpen(false)} className="flex h-12 items-center text-[17px] font-medium text-white hover:text-[#C5A059]">Destinations</Link>
+            <button onClick={() => { setIsOpen(false); navigate("/booking"); }} className="flex h-12 w-full items-center justify-between text-left text-[17px] font-semibold text-[#C5A059] hover:text-[#E4C36E]">Book Now <ChevronRight size={18} /></button>
             {user && <Link to="/bookings" onClick={() => setIsOpen(false)} className="flex h-12 items-center justify-between text-[17px] font-medium text-white hover:text-[#C5A059]">My Bookings {unpaidCount > 0 && <span className="rounded-full bg-[#C5A059] px-2 py-0.5 text-xs font-bold text-black">{unpaidCount > 9 ? '9+' : unpaidCount}</span>}</Link>}
             {user && <Link to="/profile" onClick={() => setIsOpen(false)} className="flex h-12 items-center text-[17px] font-medium text-white hover:text-[#C5A059]">Profile</Link>}
           </nav>

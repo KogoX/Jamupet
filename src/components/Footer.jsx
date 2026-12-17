@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { 
   Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Twitter, 
@@ -7,8 +7,6 @@ import {
 } from "lucide-react";
 
 export default function Footer() {
-  const navigate = useNavigate();
-  
   const [email, setEmail] = useState("");
   const [subStatus, setSubStatus] = useState("idle");
   const [whatsAppSide, setWhatsAppSide] = useState("right");
@@ -113,11 +111,13 @@ export default function Footer() {
             <div>
               <h4 className="text-white font-bold mb-6 tracking-wider">Quick Links</h4>
               <ul className="space-y-4">
-                <FooterLink onClick={() => navigate("/")} text="Home" />
-                <FooterLink onClick={() => navigate("/about")} text="Our Heritage" />
-                <FooterLink onClick={() => navigate("/services")} text="Premium Services" />
-                <FooterLink onClick={() => navigate("/destinations")} text="Destinations" />
-                <FooterLink onClick={() => navigate("/booking")} text="Book a Transfer" />
+                <FooterLink to="/" text="Home" />
+                <FooterLink to="/about" text="Who We Are" />
+                <FooterLink to="/team" text="Our Team" />
+                <FooterLink to="/services" text="Chauffeur Services" />
+                <FooterLink to="/destinations" text="Destinations" />
+                <FooterLink to="/booking" text="Book Now" />
+                <FooterLink to="/support" text="Contact Us" />
               </ul>
             </div>
 
@@ -224,16 +224,16 @@ function SocialIcon({ icon }) {
   );
 }
 
-function FooterLink({ text, onClick }) {
+function FooterLink({ text, to }) {
   return (
     <li>
-      <button 
-        onClick={onClick}
+      <Link
+        to={to}
         className="text-gray-400 text-sm font-light hover:text-[#C5A059] transition-all duration-300 flex items-center gap-2 group"
       >
         <ArrowRight size={12} className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-[#C5A059]" />
         {text}
-      </button>
+      </Link>
     </li>
   );
 }

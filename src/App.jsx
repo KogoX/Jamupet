@@ -23,6 +23,7 @@ import BookingForm from "./components/BookingForm";
 import AuthPage from './pages/AuthPage';
 import Destination from "./pages/Destination";
 import AboutPage from "./pages/AboutPage"; 
+import TeamPage from "./pages/TeamPage";
 import Services from './pages/Services';
 
 import BookingPage from "./pages/BookingPage";
@@ -146,6 +147,7 @@ function AppContent({ isLoading }) {
           } />
 
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/team" element={<TeamPage />} />
           <Route path="/services" element={<Services />} />
           <Route path="/destinations" element={<Destination />} />
           <Route path="/auth" element={<AuthPage />} />
