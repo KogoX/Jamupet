@@ -1,55 +1,54 @@
-import { Plane, Hotel, MapPin, Heart, Camera, Clock, ShoppingBag } from "lucide-react";
+import { Plane, Hotel, MapPin, Heart, Camera, Clock, ShoppingBag, ChevronRight, CarFront } from "lucide-react";
 import { formatKesFromCents } from "../lib/paystack";
 
 const SERVICES = [
   {
     id: "airport-transfer",
     name: "Airport Transfers",
-    description: <>Punctual, stress-free arrivals at JKIA & Wilson. Flat Rate: {formatKesFromCents(500000, { inline: true, usdClassName: 'font-bold text-gray-900 group-hover:text-gray-900 transition-colors' })}.</>,
-    icon: Plane,
-    iconColor: "#C5A059"
+    description: <>Punctual, stress-free arrivals at JKIA & Wilson. Flat Rate: {formatKesFromCents(500000, { inline: true, usdClassName: 'font-semibold text-gray-800' })}.</>,
+    icon: Plane
   },
   {
     id: "hotel-transfer",
     name: "Hotel Transfers",
-    description: <>Seamless transit direct to your Nairobi accommodation. Flat Rate: {formatKesFromCents(500000, { inline: true, usdClassName: 'font-bold text-gray-900 group-hover:text-gray-900 transition-colors' })}.</>,
-    icon: Hotel,
-    iconColor: "#C5A059"
+    description: <>Seamless transit direct to your Nairobi accommodation. Flat Rate: {formatKesFromCents(500000, { inline: true, usdClassName: 'font-semibold text-gray-800' })}.</>,
+    icon: Hotel
   },
   {
     id: "full-day",
     name: "Full Day Nairobi",
-    description: <>8 hours of chauffeur-driven SUV service in Nairobi (up to 100km). Flat Rate: {formatKesFromCents(1200000, { inline: true, usdClassName: 'font-bold text-gray-900 group-hover:text-gray-900 transition-colors' })}.</>,
-    icon: Clock,
-    iconColor: "#C5A059"
+    description: <>8 hours of chauffeur-driven SUV service in Nairobi (up to 100km). Flat Rate: {formatKesFromCents(1200000, { inline: true, usdClassName: 'font-semibold text-gray-800' })}.</>,
+    icon: Clock
   },
   {
     id: "excursion",
     name: "Excursion",
-    description: <>Errands, meetings, lunch, dinner, or shopping (max 3 hours). Flat Rate: {formatKesFromCents(500000, { inline: true, usdClassName: 'font-bold text-gray-900 group-hover:text-gray-900 transition-colors' })}.</>,
-    icon: ShoppingBag,
-    iconColor: "#C5A059"
+    description: <>Errands, meetings, lunch, dinner, or shopping (max 3 hours). Flat Rate: {formatKesFromCents(500000, { inline: true, usdClassName: 'font-semibold text-gray-800' })}.</>,
+    icon: ShoppingBag
   },
   {
     id: "intercity-ride",
     name: "Intercity Rides",
-    description: "Safe, luxurious long-distance travel across Kenya. (Custom Quote).",
-    icon: MapPin,
-    iconColor: "#C5A059"
+    description: "Safe, luxurious long-distance travel across Kenya. Custom quote.",
+    icon: MapPin
   },
   {
     id: "wedding-travel",
     name: "Wedding Travel",
-    description: "Elegant transport for your special day. (Custom Quote).",
-    icon: Heart,
-    iconColor: "#C5A059"
+    description: "Elegant transport for your special day. Custom quote.",
+    icon: Heart
   },
   {
     id: "safari-tour",
     name: "Expedition Tours",
-    description: "Custom expeditions for locals and travelers. (Custom Quote).",
-    icon: Camera,
-    iconColor: "#C5A059"
+    description: "Custom expeditions for locals and travelers. Custom quote.",
+    icon: Camera
+  },
+  {
+    id: "chauffeur",
+    name: "Private Chauffeur",
+    description: "A private driver and premium vehicle, arranged around your plans.",
+    icon: CarFront
   }
 ];
 
@@ -57,63 +56,41 @@ export default function ServiceSelector({ onSelectService, headingTag = "h2" }) 
   const Heading = headingTag;
 
   return (
-    <div className="min-h-screen bg-white pt-24 sm:pt-28 md:pt-32 pb-14 sm:pb-20">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
-        {/* Header */}
-        <div className="booking-portal-enter text-center mb-10 sm:mb-16">
-          <Heading className="text-3xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-4 leading-tight">
-            Book a Private Ride <span className="text-[#C5A059]">Across Kenya</span>
+    <section className="bg-[#F7F5F0] py-14 sm:py-20 md:py-24">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 md:px-10">
+        <div className="booking-portal-enter mb-6 sm:mb-8">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#9A783A]">Find your ride</p>
+          <Heading className="mb-2 text-2xl font-semibold leading-tight text-gray-900 sm:text-4xl">
+            What would you like to book?
           </Heading>
-          <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
-            Book a Nairobi airport transfer, hotel pickup, chauffeur-driven car hire, intercity ride, or custom safari expedition.
+          <p className="max-w-2xl text-sm text-gray-600 sm:text-base">
+            Choose a service to start planning your journey across Kenya.
           </p>
         </div>
 
-        {/* Service Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="overflow-hidden rounded-2xl border border-[#E5E0D6] bg-white shadow-[0_12px_36px_rgba(30,25,15,0.06)]">
           {SERVICES.map((service) => {
             const IconComponent = service.icon;
             return (
               <button
                 key={service.id}
+                type="button"
                 onClick={() => onSelectService(service.id)}
-                className="booking-portal-enter group relative rounded-xl p-4 sm:p-5 bg-white border border-gray-200 shadow-[0_6px_20px_rgba(15,23,42,0.03)] hover:border-[#1A1A1A]/40 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] transition-all duration-300 ease-out text-left cursor-pointer"
+                className="booking-portal-enter group flex w-full items-center gap-4 border-b border-[#EAE7E0] px-4 py-4 text-left transition-colors last:border-b-0 hover:bg-[#FBF9F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C5A059] sm:gap-5 sm:px-6 sm:py-[18px]"
               >
-                {/* Content */}
-                <div className="flex flex-col h-full justify-between">
-                  <div>
-                    {/* Icon */}
-                    <div className="w-10 h-10 rounded-lg bg-[#C5A059] group-hover:bg-[#1A1A1A] flex items-center justify-center mb-3 shadow-[0_6px_12px_rgba(197,160,89,0.15)] group-hover:shadow-[0_8px_16px_rgba(15,23,42,0.18)] transition-all duration-300">
-                      <IconComponent
-                        size={20}
-                        className="text-white"
-                      />
-                    </div>
-
-                    {/* Title */}
-                    <h3 className="text-base font-bold text-gray-900 mb-1 group-hover:text-[#1A1A1A] transition-colors duration-300">
-                      {service.name}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-gray-500 text-xs mb-4 group-hover:text-gray-700 transition-colors duration-300 line-clamp-3">
-                      {service.description}
-                    </p>
-                  </div>
-
-                  {/* Arrow indicator */}
-                  <div className="inline-flex items-center gap-1.5 self-start rounded-lg px-3 py-1.5 bg-gray-50 border border-gray-200 group-hover:bg-[#1A1A1A] group-hover:border-[#1A1A1A] group-hover:text-white transition-all duration-300">
-                    <span className="text-[10px] font-semibold tracking-wider">
-                      SELECT
-                    </span>
-                    <span className="text-sm group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F7F2E7] text-[#A47E36] transition-colors group-hover:bg-[#C5A059] group-hover:text-white">
+                  <IconComponent size={19} strokeWidth={1.7} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="mb-0.5 block text-[15px] font-semibold text-gray-900 sm:text-base">{service.name}</span>
+                  <span className="block text-xs leading-relaxed text-gray-500 sm:text-sm">{service.description}</span>
+                </span>
+                <ChevronRight size={19} className="shrink-0 text-gray-400 transition-all group-hover:translate-x-0.5 group-hover:text-[#A47E36]" />
               </button>
             );
           })}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
