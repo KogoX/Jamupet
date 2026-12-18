@@ -10,6 +10,7 @@ import {
 } from "../lib/paystack";
 import { verifyPaymentServerSide } from "../lib/paymentVerification";
 import { initiateMpesaStkPush, verifyMpesaReceipt } from "../lib/mpesa";
+import { jsPDF } from "jspdf";
 import {
   getCompletedPaymentStatus,
   hasPaidReservation,
@@ -616,115 +617,113 @@ export default function MyBookingsPage() {
   };
 
   const handleDownloadReceipt = (booking) => {
-    const printWindow = window.open('', '_blank');
-    const htmlContent = `
-      <html>
-        <head>
-          <title>Receipt - Booking #${booking.id}</title>
-          <style>
-            body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; margin: 0; padding: 40px; line-height: 1.6; }
-            .receipt-container { max-width: 800px; margin: 0 auto; border: 1px solid #eee; border-radius: 8px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-            .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; border-bottom: 2px solid #C5A059; padding-bottom: 20px; }
-            .logo-section h1 { color: #C5A059; margin: 0 0 5px 0; font-size: 28px; text-transform: uppercase; letter-spacing: 2px; }
-            .logo-section p { margin: 0; font-size: 12px; color: #777; }
-            .invoice-details { text-align: right; }
-            .invoice-details h2 { margin: 0 0 10px 0; font-size: 24px; color: #333; }
-            .invoice-details p { margin: 0; font-size: 14px; color: #555; }
-            .section { margin-bottom: 30px; }
-            .section-title { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #888; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 15px; font-weight: bold; }
-            table { w-full; width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-            th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
-            th { font-weight: bold; color: #555; background-color: #fcfcfc; }
-            .total-row td { font-weight: bold; font-size: 16px; border-top: 2px solid #333; }
-            .footer { text-align: center; margin-top: 50px; font-size: 12px; color: #888; border-top: 1px solid #eee; padding-top: 20px; }
-            .status-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background-color: #e6f4ea; color: #1e8e3e; }
-          </style>
-        </head>
-        <body>
-          <div class="receipt-container">
-            <div class="header">
-              <div class="logo-section">
-                <h1>Jamupet Transit</h1>
-                <p>Premium Chauffeur & Transfer Services</p>
-                <p>Nairobi, Kenya</p>
-              </div>
-              <div class="invoice-details">
-                <h2>RECEIPT</h2>
-                <p><strong>Booking ID:</strong> ${booking.id}</p>
-                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-                <p class="status-badge">${booking.payment_status === 'paid' ? 'FULLY PAID' : 'RESERVATION PAID'}</p>
-              </div>
-            </div>
+    const pdf = new jsPDF({ unit: "mm", format: "a4" });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const margin = 18;
+    const contentWidth = pageWidth - margin * 2;
+    const issueDate = new Date().toLocaleDateString("en-KE", { year: "numeric", month: "long", day: "numeric" });
+    const totalAmount = Number(booking.total_fare ?? booking.total_price ?? 0);
+    const paidAmount = booking.payment_status === "paid"
+      ? totalAmount || Number(booking.price_amount || 0)
+      : booking.payment_status === "reservation_paid" ? Number(booking.price_amount || 0) : 0;
+    const balanceDue = Math.max(0, totalAmount - paidAmount);
+    const paymentLabel = booking.payment_status === "paid" ? "PAID IN FULL" : booking.payment_status === "reservation_paid" ? "DEPOSIT PAID" : "PAYMENT DUE";
+    const passengerName = user?.user_metadata?.full_name || user?.user_metadata?.name || "Passenger";
 
-            <div class="section">
-              <div class="section-title">Passenger Details</div>
-              <p><strong>Name:</strong> ${user?.user_metadata?.full_name || user?.email || 'N/A'}</p>
-              <p><strong>Email:</strong> ${user?.email || 'N/A'}</p>
-            </div>
+    pdf.setFillColor(197, 160, 89);
+    pdf.rect(0, 0, pageWidth, 42, "F");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(20);
+    pdf.text("JAMUPET TRANSIT", margin, 19);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.text("PREMIUM CHAUFFEUR & TRANSFER SERVICES", margin, 27);
+    pdf.text("NAIROBI, KENYA", margin, 33);
 
-            <div class="section">
-              <div class="section-title">Trip Information</div>
-              <table>
-                <tr>
-                  <th>Service</th>
-                  <td>${booking.service_category || booking.service_type || 'Not specified'}</td>
-                </tr>
-                <tr>
-                  <th>Date & Time</th>
-                  <td>${booking.booking_date || 'Not specified'}${booking.pickup_time ? ` at ${booking.pickup_time}` : ''}</td>
-                </tr>
-                <tr>
-                  <th>Pickup</th>
-                  <td>${booking.pickup_location || 'Not specified'}</td>
-                </tr>
-                <tr>
-                  <th>Destination</th>
-                  <td>${booking.destination_location || 'Not specified'}</td>
-                </tr>
-                <tr>
-                  <th>Vehicle Type</th>
-                  <td>${booking.vehicle_type || 'Not specified'}</td>
-                </tr>
-                <tr>
-                  <th>Passengers</th>
-                  <td>${Number(booking.passengers) > 0 ? booking.passengers : 'Not specified'}</td>
-                </tr>
-              </table>
-            </div>
+    pdf.setTextColor(26, 26, 26);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(22);
+    pdf.text("PAYMENT RECEIPT", pageWidth - margin, 58, { align: "right" });
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.setTextColor(112, 112, 112);
+    pdf.text(`Receipt date  ${issueDate}`, pageWidth - margin, 65, { align: "right" });
+    pdf.text(`Booking  #${String(booking.id).slice(0, 8).toUpperCase()}`, pageWidth - margin, 71, { align: "right" });
 
-            <div class="section">
-              <div class="section-title">Payment Summary</div>
-              <table>
-                <tr>
-                  <th>Description</th>
-                  <th style="text-align: right;">Amount</th>
-                </tr>
-                <tr>
-                  <td>Trip Fare (${booking.payment_status === 'paid' ? 'Full Payment' : 'Reservation Deposit'})</td>
-                  <td style="text-align: right;">${booking.payment_method ? booking.payment_method.toUpperCase() : 'Not recorded'}</td>
-                </tr>
-                <tr class="total-row">
-                  <td>Amount Paid</td>
-                  <td style="text-align: right;">${booking.payment_status === 'paid' ? formatKesFromCents(booking.total_price || booking.price_amount || 0) : formatKesFromCents(booking.price_amount || 0)}</td>
-                </tr>
-              </table>
-            </div>
+    pdf.setFillColor(booking.payment_status === "paid" ? 235 : 255, booking.payment_status === "paid" ? 246 : 247, booking.payment_status === "paid" ? 238 : 230);
+    pdf.roundedRect(margin, 52, 34, 9, 2, 2, "F");
+    pdf.setTextColor(booking.payment_status === "paid" ? 37 : 139, booking.payment_status === "paid" ? 112 : 107, booking.payment_status === "paid" ? 67 : 46);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(8);
+    pdf.text(paymentLabel, margin + 17, 58, { align: "center" });
 
-            <div class="footer">
-              <p>Thank you for choosing Jamupet Transit for your journey.</p>
-              <p>For inquiries, please contact us at support@jamupettransit.com | 0722413102 | 0715244107 | 0705416781</p>
-            </div>
-          </div>
-          <script>
-            window.onload = function() {
-              window.print();
-            }
-          </script>
-        </body>
-      </html>
-    `;
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
+    const section = (title, y) => {
+      pdf.setTextColor(139, 107, 46);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(9);
+      pdf.text(title.toUpperCase(), margin, y);
+      pdf.setDrawColor(232, 226, 214);
+      pdf.line(margin, y + 2, pageWidth - margin, y + 2);
+    };
+    const row = (label, value, y, right = false) => {
+      pdf.setTextColor(125, 132, 145);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+      pdf.text(label, margin + (right ? contentWidth / 2 : 0), y);
+      pdf.setTextColor(30, 36, 48);
+      pdf.setFont("helvetica", "bold");
+      pdf.text(String(value || "Not specified"), margin + (right ? contentWidth : contentWidth / 2 - 4), y, { align: "right" });
+    };
+
+    section("Passenger", 89);
+    row("Name", passengerName, 98);
+    row("Email", user?.email || "Not provided", 98, true);
+
+    section("Journey details", 116);
+    row("Service", booking.service_category || booking.service_type || "Ride booking", 125);
+    row("Travel date", booking.booking_date || "Not specified", 125, true);
+    row("Pickup", booking.pickup_location || "Not specified", 135);
+    row("Destination", booking.destination_location || "Not specified", 135, true);
+    if (booking.pickup_time) row("Pickup time", booking.pickup_time, 145);
+    if (booking.vehicle_type) row("Vehicle", booking.vehicle_type, 145, true);
+    if (Number(booking.passengers) > 0) row("Passengers", booking.passengers, 155);
+
+    const summaryY = Number(booking.passengers) > 0 ? 174 : booking.vehicle_type || booking.pickup_time ? 164 : 154;
+    section("Payment summary", summaryY);
+    pdf.setFillColor(250, 249, 246);
+    pdf.roundedRect(margin, summaryY + 7, contentWidth, 42, 3, 3, "F");
+    pdf.setTextColor(100, 107, 119);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.text("Payment method", margin + 5, summaryY + 17);
+    pdf.text("Transaction reference", margin + 5, summaryY + 26);
+    pdf.text("Amount paid", margin + 5, summaryY + 35);
+    pdf.setTextColor(30, 36, 48);
+    pdf.setFont("helvetica", "bold");
+    pdf.text((booking.payment_method || "Payment provider").toUpperCase(), pageWidth - margin - 5, summaryY + 17, { align: "right" });
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.text(String(booking.payment_reference || "—"), pageWidth - margin - 5, summaryY + 26, { align: "right" });
+    pdf.text(formatKesFromCents(paidAmount), pageWidth - margin - 5, summaryY + 35, { align: "right" });
+
+    pdf.setFillColor(26, 26, 26);
+    pdf.roundedRect(margin, summaryY + 48, contentWidth, 22, 3, 3, "F");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.text(booking.payment_status === "paid" ? "BALANCE DUE" : "AMOUNT DUE", margin + 6, summaryY + 61);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(15);
+    pdf.text(formatKesFromCents(balanceDue), pageWidth - margin - 6, summaryY + 61, { align: "right" });
+
+    pdf.setTextColor(125, 132, 145);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.text("Thank you for choosing Jamupet Transit.", pageWidth / 2, 278, { align: "center" });
+    pdf.text("support@jamupettransit.com  |  0722413102  ·  0715244107  ·  0705416781", pageWidth / 2, 284, { align: "center" });
+
+    pdf.save(`Jamupet-Receipt-${String(booking.id).slice(0, 8).toUpperCase()}.pdf`);
   };
 
   if (!user) {
@@ -1120,7 +1119,7 @@ export default function MyBookingsPage() {
                               Revise Booking
                             </button>
                           )}
-                          {(booking.payment_status === "paid" || booking.payment_status === "reservation_paid") && (
+                          {booking.status !== "cancelled" && (
                             <button
                               type="button"
                               onClick={() => handleDownloadReceipt(booking)}
