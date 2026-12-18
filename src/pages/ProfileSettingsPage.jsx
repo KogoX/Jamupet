@@ -98,7 +98,18 @@ export default function ProfileSettingsPage() {
       const { data, error } = await supabase.functions.invoke("delete-account", {
         body: { email: removalEmail.trim() },
       });
-      if (error) throw error;
+      if (error) {
+        console.error("Account deletion Edge Function request failed:", error);
+        if (error.name === "FunctionsFetchError") {
+          throw new Error("We couldn't reach the account deletion service. Please try again. If this continues, contact support.");
+        }
+        const response = error.context;
+        if (response instanceof Response) {
+          const message = await response.clone().json().then((body) => body?.error).catch(() => null);
+          throw new Error(message || error.message || "Account deletion failed.");
+        }
+        throw error;
+      }
       if (!data?.success) throw new Error(data?.error || "Unable to remove your account.");
 
       try {

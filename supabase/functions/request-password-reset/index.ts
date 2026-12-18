@@ -59,7 +59,10 @@ Deno.serve(async (req: Request) => {
       return json({ success: true });
     }
 
-    const actionUrl = data.properties.action_link;
+    const recoveryToken = data.properties.hashed_token;
+    const actionUrl = recoveryToken
+      ? `${appUrl}/reset-password?token_hash=${encodeURIComponent(recoveryToken)}&type=recovery`
+      : data.properties.action_link;
     const safeEmail = escapeHtml(email);
     const safeActionUrl = escapeHtml(actionUrl);
     const subject = "Reset your Jamupet Transit password";

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Lock, AlertCircle, CheckCircle, Loader } from 'lucide-react'
 import { supabaseAuth } from '../lib/supabase'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState(null)
@@ -28,6 +29,20 @@ export default function ResetPassword() {
 
     const loadSession = async () => {
       try {
+        const params = new URLSearchParams(location.search)
+        const recoveryToken = params.get('token_hash')
+        const recoveryType = params.get('type')
+        if (recoveryToken && recoveryType === 'recovery') {
+          const { data, error } = await supabaseAuth.verifyOtp({
+            token_hash: recoveryToken,
+            type: 'recovery'
+          })
+          if (error) throw error
+          if (isMounted && data.session) setHasSession(true)
+          if (isMounted) window.history.replaceState(null, '', location.pathname)
+          return
+        }
+
         // Let Supabase finish processing an access token/code from the recovery
         // link before treating an empty session as an expired link.
         const { data: { session } } = await supabaseAuth.getSession()
@@ -38,8 +53,11 @@ export default function ResetPassword() {
           if (isMounted && !settledSession) setHasSession(false)
           else if (isMounted) setHasSession(true)
         }, 500)
-      } catch {
-        if (isMounted) setHasSession(false)
+      } catch (verificationError) {
+        if (isMounted) {
+          setError(verificationError.message || 'This reset link has expired or is invalid. Please request a new link.')
+          setHasSession(false)
+        }
       }
     }
 
@@ -49,7 +67,7 @@ export default function ResetPassword() {
       isMounted = false
       subscription?.unsubscribe()
     }
-  }, [])
+  }, [location.pathname, location.search])
 
   const validateForm = () => {
     if (!password) return 'Password is required'
