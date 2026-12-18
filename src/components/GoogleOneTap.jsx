@@ -111,6 +111,7 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
           cancel_on_tap_outside: true,
           context: 'signin',
           itp_support: true,
+          use_fedcm_for_prompt: true,
         })
 
         renderGoogleButton = (container) => {
@@ -130,13 +131,9 @@ export default function GoogleOneTap({ onSuccess, fallback = null, promptOnly = 
         queuedGoogleButtonContainers.clear()
 
         const requestPrompt = () => {
-          window.google.accounts.id.prompt((notification) => {
-            if (notification?.isSkippedMoment?.()) {
-              window.__jamupetOneTapStatus = { status: 'skipped' }
-            } else if (notification?.isDismissedMoment?.()) {
-              window.__jamupetOneTapStatus = { status: 'dismissed' }
-            }
-          })
+          // FedCM no longer exposes most prompt-moment details. We do not need
+          // those details for sign-in, so avoid the deprecated moment callback.
+          window.google.accounts.id.prompt()
         }
 
         activePromptRequest = requestPrompt

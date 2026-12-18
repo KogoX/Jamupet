@@ -62,7 +62,7 @@ export default function ServiceSelector({ onSelectService, headingTag = "h2" }) 
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#E5E0D6] bg-white shadow-[0_12px_36px_rgba(30,25,15,0.06)]">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {SERVICES.map((service) => {
             const IconComponent = service.icon;
             return (
@@ -70,16 +70,18 @@ export default function ServiceSelector({ onSelectService, headingTag = "h2" }) 
                 key={service.id}
                 type="button"
                 onClick={() => onSelectService(service.id)}
-                className="booking-portal-enter group flex w-full items-center gap-4 border-b border-[#EAE7E0] px-4 py-4 text-left transition-colors last:border-b-0 hover:bg-[#FBF9F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C5A059] sm:gap-5 sm:px-6 sm:py-[18px]"
+                className="booking-portal-enter group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#E5E0D6] bg-white p-4 text-left shadow-[0_6px_20px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C5A059]/50 hover:shadow-[0_14px_32px_rgba(30,25,15,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] sm:min-h-[176px] sm:p-5"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F7F2E7] text-[#A47E36] transition-colors group-hover:bg-[#C5A059] group-hover:text-white">
+                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#C5A059] text-white shadow-[0_6px_12px_rgba(197,160,89,0.2)] transition-all group-hover:bg-[#1A1A1A]">
                   <IconComponent size={19} strokeWidth={1.7} />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="mb-0.5 block text-[15px] font-semibold text-gray-900 sm:text-base">{service.name}</span>
-                  <span className="block text-xs leading-relaxed text-gray-500 sm:text-sm">{service.description}</span>
+                <span className="flex flex-1 flex-col">
+                  <span className="mb-1 block text-[15px] font-bold text-gray-900">{service.name}</span>
+                  <span className="mb-3 block text-xs leading-relaxed text-gray-500 sm:text-[13px]">{service.description}</span>
                 </span>
-                <ChevronRight size={19} className="shrink-0 text-gray-400 transition-all group-hover:translate-x-0.5 group-hover:text-[#A47E36]" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-[10px] font-semibold tracking-wider text-gray-700 transition-all group-hover:border-[#1A1A1A] group-hover:bg-[#1A1A1A] group-hover:text-white">
+                  SELECT <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+                </span>
               </button>
             );
           })}
