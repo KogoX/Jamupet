@@ -60,7 +60,7 @@ export default function MyBookingsPage() {
     booking_date: "",
     pickup_time: "",
     vehicle_type: "",
-    passengers: 1
+    passengers: ""
   });
 
   useEffect(() => {
@@ -186,7 +186,7 @@ export default function MyBookingsPage() {
         booking_date: editForm.booking_date,
         pickup_time: editForm.pickup_time,
         vehicle_type: editForm.vehicle_type.trim() || null,
-        passengers: Number(editForm.passengers) || 1,
+        passengers: Number(editForm.passengers) || null,
         updated_at: new Date().toISOString()
       };
 
@@ -463,8 +463,8 @@ export default function MyBookingsPage() {
     };
 
 	  const processFinalPayment = async (booking, method = "paystack") => {
-    const totalPrice = Number(booking.total_price || 0);
-    const balanceDue = totalPrice;
+    const totalPrice = Number(booking.total_fare ?? booking.total_price ?? 0);
+    const balanceDue = Math.max(0, totalPrice - (booking.payment_status === "reservation_paid" ? Number(booking.price_amount || 0) : 0));
 
     if (balanceDue <= 0) {
       setActionMessage({ type: "error", message: "No outstanding final payment for this booking." });
@@ -475,7 +475,7 @@ export default function MyBookingsPage() {
     setActionMessage(null);
 
     if (method === "cash") {
-      const reference = `cash_${booking.id}_final`;
+      const reference = `cash_${booking.id}_final_${Date.now()}`;
       try {
         const { error: insertError } = await supabase.from("payments").insert({
           booking_id: booking.id,
@@ -827,7 +827,7 @@ export default function MyBookingsPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+          <div className="flex flex-col gap-5 max-w-5xl mx-auto">
             {bookings.map((booking) => {
               const statusClass =
                 booking.status === "completed"
@@ -960,8 +960,8 @@ export default function MyBookingsPage() {
                       
                       {/* Trip details grid */}
                       <div className="bg-gray-50/80 rounded-lg border border-gray-100 p-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                          <div className="flex items-start gap-3">
+                        <div className="divide-y divide-gray-100 text-sm">
+                          <div className="flex items-start gap-3 py-3 first:pt-0">
                             <div className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
                               <MapPin size={16} className="text-blue-500" />
                             </div>
@@ -970,7 +970,7 @@ export default function MyBookingsPage() {
                               <p className="font-semibold text-gray-900 mt-0.5">{booking.pickup_location}</p>
                             </div>
                           </div>
-                          <div className="flex items-start gap-3">
+                          <div className="flex items-start gap-3 py-3">
                             <div className="w-7 h-7 rounded-full bg-red-50 flex items-center justify-center shrink-0">
                               <MapPin size={16} className="text-red-500" />
                             </div>
@@ -979,7 +979,7 @@ export default function MyBookingsPage() {
                               <p className="font-semibold text-gray-900 mt-0.5">{booking.destination_location}</p>
                             </div>
                           </div>
-                          <div className="flex items-start gap-3">
+                          <div className="flex items-start gap-3 py-3">
                             <div className="w-7 h-7 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
                               <Calendar size={16} className="text-[#C5A059]" />
                             </div>
@@ -988,7 +988,7 @@ export default function MyBookingsPage() {
                               <p className="font-semibold text-gray-900 mt-0.5">{booking.booking_date} at {booking.pickup_time}</p>
                             </div>
                           </div>
-                          <div className="flex items-start gap-3">
+                          {booking.vehicle_type && <div className="flex items-start gap-3 py-3">
                             <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
                               <Car size={16} className="text-gray-500" />
                             </div>
@@ -996,18 +996,18 @@ export default function MyBookingsPage() {
                               <p className="text-xs text-gray-400 font-medium uppercase">Vehicle Type</p>
                               <p className="font-semibold text-gray-900 mt-0.5">{booking.vehicle_type || "Not specified"}</p>
                             </div>
-                          </div>
-                          <div className="flex items-start gap-3">
+                          </div>}
+                          {Number(booking.passengers) > 0 && <div className="flex items-start gap-3 py-3">
                             <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
                               <Users size={16} className="text-gray-500" />
                             </div>
                             <div>
                               <p className="text-xs text-gray-400 font-medium uppercase">Passengers</p>
-                              <p className="font-semibold text-gray-900 mt-0.5">{Number(booking.passengers) > 0 ? `${booking.passengers} ${Number(booking.passengers) === 1 ? 'passenger' : 'passengers'}` : 'Not specified'}</p>
+                              <p className="font-semibold text-gray-900 mt-0.5">{`${booking.passengers} ${Number(booking.passengers) === 1 ? 'passenger' : 'passengers'}`}</p>
                             </div>
-                          </div>
+                          </div>}
                           {booking.duration && booking.duration !== "Full Day" && (
-                            <div className="flex items-start gap-3">
+                            <div className="flex items-start gap-3 py-3 last:pb-0">
                               <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
                                 <Clock size={16} className="text-gray-500" />
                               </div>
@@ -1023,25 +1023,21 @@ export default function MyBookingsPage() {
                       {/* Payment Summary sub-card */}
                       <div className="border-t border-gray-100 pt-5 mt-4">
                         <h3 className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-3">Fare Breakdown</h3>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-gray-50/50 rounded-xl p-4 border border-gray-100">
-                          <div>
-                            <p className="text-xs text-gray-500">Reserved (20%)</p>
+                        <div className="divide-y divide-gray-100 rounded-xl border border-gray-100 bg-gray-50/50 px-4">
+                          <div className="flex items-center justify-between gap-4 py-3">
+                            <p className="text-xs text-gray-500">Payment</p>
                             <div className="mt-1 font-bold text-gray-900">
-                              {booking.payment_status === "awaiting_quote"
-                                ? <span className="text-xs text-amber-600 font-semibold">Quote pending</span>
-                                : booking.price_amount
-                                  ? formatKesFromCents(booking.price_amount)
-                                  : <span className="text-xs text-red-500 font-semibold">Not paid</span>}
+                              {booking.payment_status === "awaiting_quote" ? <span className="text-xs text-amber-600 font-semibold">Quote pending</span> : booking.payment_status === "paid" ? <span className="text-xs text-green-700 font-semibold">Paid</span> : <span className="text-xs text-amber-700 font-semibold">{booking.payment_status || "Unpaid"}</span>}
                             </div>
                           </div>
-                          <div>
+                          <div className="flex items-center justify-between gap-4 py-3">
                             <p className="text-xs text-gray-500">Total Price</p>
                             <div className="mt-1 font-bold text-gray-900">
-                              {booking.total_price ? formatKesFromCents(Number(booking.total_price)) : <span className="text-xs text-gray-400 font-normal">Pending</span>}
+                              {(booking.total_fare ?? booking.total_price) ? formatKesFromCents(Number(booking.total_fare ?? booking.total_price)) : <span className="text-xs text-gray-400 font-normal">Pending</span>}
                             </div>
                           </div>
                           {Number(booking.waiting_charge) > 0 && (
-                            <div>
+                            <div className="flex items-center justify-between gap-4 py-3">
                               <p className="text-xs text-amber-700 font-medium">Waiting Charge</p>
                               <div className="mt-1 font-bold text-amber-700">
                                 {formatKesFromCents(Number(booking.waiting_charge))}
@@ -1049,11 +1045,11 @@ export default function MyBookingsPage() {
                             </div>
 
                           )}
-                          <div>
+                          <div className="flex items-center justify-between gap-4 py-3">
                             <p className="text-xs text-gray-500">Outstanding Balance</p>
                             <div className="mt-1 font-bold text-gray-900">
-                              {booking.total_price && booking.price_amount
-                                ? formatKesFromCents(Math.max(Number(booking.total_price) - Number(booking.price_amount), 0))
+                              {(booking.total_fare ?? booking.total_price)
+                                ? formatKesFromCents(booking.payment_status === "paid" ? 0 : Math.max(Number(booking.total_fare ?? booking.total_price) - (booking.payment_status === "reservation_paid" ? Number(booking.price_amount || 0) : 0), 0))
                                 : <span className="text-xs text-gray-400 font-normal">Pending</span>}
                             </div>
                           </div>
@@ -1134,7 +1130,7 @@ export default function MyBookingsPage() {
                               Download Receipt
                             </button>
                           )}
-                          {booking.payment_status !== "paid" && booking.status === "completed" && Number(booking.total_price || 0) > 0 && (
+                          {booking.payment_status !== "paid" && !["cancelled", "quote_ready", "awaiting_quote"].includes(booking.payment_status) && Number(booking.total_fare ?? booking.total_price ?? 0) > 0 && (
                             <div className="flex flex-wrap items-center gap-2">
                               <select
                                 value={finalPaymentMethods[booking.id] || "paystack"}

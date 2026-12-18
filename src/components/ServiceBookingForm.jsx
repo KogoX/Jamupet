@@ -508,7 +508,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
   }, [formData, locationCoords, pickupGps, resolvedLocationFields.pickupField, resolvedLocationFields.dropoffField, isQuoteOnlyService, serviceType]);
 
   const getVehicleCapacity = (type) => {
-    if (!type) return 4;
+    if (!type) return undefined;
     if (type.includes("15-seater")) return 15;
     if (type.includes("14-seater")) return 14;
     if (type.includes("10-seater")) return 10;
@@ -1359,6 +1359,11 @@ Thank you for booking with us!
           {/* Progress Step Indicator */}
           <div className="mb-6 h-1.5 max-w-md mx-auto overflow-hidden rounded-full bg-gray-200">
             <div className={`h-full rounded-full bg-[#C5A059] transition-all ${bookingStep >= 2 ? 'w-full' : 'w-1/2'}`} />
+            <div className="sr-only" aria-live="polite">Step {bookingStep >= 2 ? 2 : 1} of 2: {bookingStep >= 2 ? "Payment" : "Trip details"}</div>
+          </div>
+          <div className="mx-auto -mt-3 mb-5 flex max-w-md items-center justify-between text-xs font-semibold uppercase tracking-wide">
+            <span className={bookingStep < 2 ? "text-[#8B6B2E]" : "text-gray-400"}>1. Trip details</span>
+            <span className={bookingStep >= 2 ? "text-[#8B6B2E]" : "text-gray-400"}>2. Payment</span>
           </div>
         </div>
 
