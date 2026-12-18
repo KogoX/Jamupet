@@ -1,4 +1,5 @@
-import { Plane, Hotel, MapPin, Heart, Camera, Clock, ShoppingBag, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { Plane, Hotel, MapPin, Heart, Camera, Clock, ShoppingBag, ChevronRight, LoaderCircle } from "lucide-react";
 import { formatKesFromCents } from "../lib/paystack";
 
 const SERVICES = [
@@ -47,7 +48,14 @@ const SERVICES = [
 ];
 
 export default function ServiceSelector({ onSelectService, headingTag = "h2" }) {
+  const [loadingServiceId, setLoadingServiceId] = useState(null);
   const Heading = headingTag;
+
+  const handleSelectService = (serviceId) => {
+    if (loadingServiceId) return;
+    setLoadingServiceId(serviceId);
+    onSelectService(serviceId);
+  };
 
   return (
     <section className="bg-[#F7F5F0] py-14 sm:py-20 md:py-24">
@@ -69,8 +77,10 @@ export default function ServiceSelector({ onSelectService, headingTag = "h2" }) 
               <button
                 key={service.id}
                 type="button"
-                onClick={() => onSelectService(service.id)}
-                className="booking-portal-enter group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#E5E0D6] bg-white p-4 text-left shadow-[0_6px_20px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C5A059]/50 hover:shadow-[0_14px_32px_rgba(30,25,15,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] sm:min-h-[176px] sm:p-5"
+                onClick={() => handleSelectService(service.id)}
+                disabled={Boolean(loadingServiceId)}
+                aria-busy={loadingServiceId === service.id}
+                className="booking-portal-enter group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#E5E0D6] bg-white p-4 text-left shadow-[0_6px_20px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C5A059]/50 hover:shadow-[0_14px_32px_rgba(30,25,15,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] disabled:cursor-wait disabled:opacity-70 sm:min-h-[176px] sm:p-5"
               >
                 <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#C5A059] text-white shadow-[0_6px_12px_rgba(197,160,89,0.2)] transition-all group-hover:bg-[#1A1A1A]">
                   <IconComponent size={19} strokeWidth={1.7} />
@@ -79,8 +89,14 @@ export default function ServiceSelector({ onSelectService, headingTag = "h2" }) 
                   <span className="mb-1 block text-[15px] font-bold text-gray-900">{service.name}</span>
                   <span className="mb-3 block text-xs leading-relaxed text-gray-500 sm:text-[13px]">{service.description}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-[10px] font-semibold tracking-wider text-gray-700 transition-all group-hover:border-[#1A1A1A] group-hover:bg-[#1A1A1A] group-hover:text-white">
-                  SELECT <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+                <span className="inline-flex min-w-[82px] items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-[10px] font-semibold tracking-wider text-gray-700 transition-all group-hover:border-[#1A1A1A] group-hover:bg-[#1A1A1A] group-hover:text-white">
+                  {loadingServiceId === service.id ? (
+                    <><LoaderCircle size={14} className="animate-spin" /> Loading</>
+                  ) : loadingServiceId ? (
+                    <span className="h-3 w-12 animate-pulse rounded bg-gray-200" aria-label="Loading" />
+                  ) : (
+                    <>SELECT <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" /></>
+                  )}
                 </span>
               </button>
             );

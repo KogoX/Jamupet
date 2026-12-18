@@ -7,11 +7,13 @@ import { useAuthContext } from '../context/AuthContext';
  * but the final balance is still outstanding (to be settled with driver after trip).
  */
 export function useUnpaidBookingsCount() {
-  const { user } = useAuthContext();
+  const { user, loading: authLoading } = useAuthContext();
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!user) { setCount(0); return; }
+    let cancelled = false;
+    if (authLoading) return () => { cancelled = true; };
+    if (!user) { setCount(0); return () => { cancelled = true; }; }
 
     const load = async () => {
       const { data, error } = await supabase
@@ -22,7 +24,13 @@ export function useUnpaidBookingsCount() {
         .neq('status', 'cancelled')
         .neq('status', 'completed');
 
-      if (!error && data) setCount(data.length);
+      if (cancelled) return;
+      if (error) {
+        console.error('Unable to load unpaid booking count:', error);
+        setCount(0);
+        return;
+      }
+      setCount(data?.length ?? 0);
     };
 
     load();
@@ -33,8 +41,11 @@ export function useUnpaidBookingsCount() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, load)
       .subscribe();
 
-    return () => supabase.removeChannel(channel);
-  }, [user]);
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
+  }, [user, authLoading]);
 
   return count;
 }
