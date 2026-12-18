@@ -30,7 +30,7 @@ export default function BookingPage() {
         .from("bookings")
         .select("id, service_category, payment_status, created_at")
         .eq("user_id", userId)
-        .in("payment_status", ["pending", "unpaid", "reservation_pending"])
+        .in("payment_status", ["pending", "unpaid", "reservation_pending", "final_pending"])
         .gte("created_at", recentThreshold)
         .order("created_at", { ascending: false })
         .limit(1);
@@ -51,7 +51,7 @@ export default function BookingPage() {
         const restoredDraft = JSON.stringify({
           bookingId: booking.id,
           activeBooking: { id: booking.id, paymentStatus: booking.payment_status },
-          bookingStep: booking.payment_status === "reservation_pending" ? 2 : 1,
+          bookingStep: ["reservation_pending", "final_pending"].includes(booking.payment_status) ? 2 : 1,
         });
         sessionStorage.setItem(`booking-draft:${service}`, restoredDraft);
         sessionStorage.setItem(`booking-draft:${service}:${userId}`, restoredDraft);

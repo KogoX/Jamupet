@@ -378,9 +378,9 @@ export function useBookings() {
       if (!isCashSelected) throw new Error('This booking is not marked for cash payment.')
       const stage = payment?.payment_stage
         ? normalizePaymentStage(payment.payment_stage)
-        : booking.payment_status === 'reservation_paid'
-          ? 'final'
-          : normalizePaymentStage(booking?.payment_stage || 'reservation')
+          : ['reservation_paid', 'final_pending'].includes(booking.payment_status)
+            ? 'final'
+            : normalizePaymentStage(booking?.payment_stage || 'reservation')
 	      const nextPaymentStatus = getCompletedPaymentStatus(stage)
 
 	      if (payment?.id) {
@@ -391,7 +391,7 @@ export function useBookings() {
         if (paymentUpdateError) throw paymentUpdateError
       } else {
         const amount = stage === 'final'
-          ? Math.max(0, Number(booking.total_fare ?? booking.total_price ?? 0) - Number(booking.price_amount ?? 0))
+          ? Math.max(0, Number(booking.total_fare ?? booking.total_price ?? 0) - (booking.payment_status === 'reservation_paid' ? Number(booking.price_amount ?? 0) : 0))
           : Number(booking.price_amount ?? booking.total_price ?? booking.total_fare ?? 0)
         const reference = booking.payment_reference || `cash_${booking.id}_${stage}`
         const { error: paymentInsertError } = await supabase.from('payments').insert({

@@ -61,7 +61,6 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
     cash: Banknote
   };
   const [reservationPaymentMethod, setReservationPaymentMethod] = useState(initialDraft?.reservationPaymentMethod || "cash");
-  const FINAL_PAYMENT_METHOD = "paystack";
 
   // Service icons mapping
   const serviceIcons = {
@@ -221,7 +220,6 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
         .eq("user_id", user.id)
         .maybeSingle();
       if (cancelled || error || !data) return;
-      const isPaid = hasPaidReservation(data.payment_status);
       const savedTotal = Number(data.total_price || activeBooking.totalPriceAmount || 0);
       const paymentStatus = data.payment_status || activeBooking.paymentStatus;
       setBookingId(data.id);
@@ -239,7 +237,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
         totalPriceAmount: savedTotal || current.totalPriceAmount,
         finalPaymentAmount: savedTotal || current.finalPaymentAmount,
       }));
-      if (isPaid && bookingStep < 3) setBookingStep(3);
+      if (bookingStep !== 2) setBookingStep(2);
     };
     restoreBooking();
     return () => { cancelled = true; };
@@ -631,17 +629,16 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
         booking_date: formData.date || formData.startDate || formData.checkInDate || formData.eventDate || new Date().toISOString().split('T')[0],
         pickup_time: formData.time || formData.checkInTime || formData.eventTime || null,
         duration: formData.duration ? String(formData.duration) : "Transfer Only",
-        passengers: formData.passengers ? parseInt(formData.passengers) : 1,
-        vehicle_type: formData.vehicleType || "Executive Sedan",
+        passengers: formData.passengers ? parseInt(formData.passengers) : null,
+        vehicle_type: formData.vehicleType || null,
         service_category: config.label || serviceType,
-        status: isQuoteOnlyService ? 'quote_pending' : 'pending',
         notes: formData.specialRequests || formData.notes || '',
         total_price: tripEstimate?.totalPriceCents ?? null,
         price_amount: null,
-        payment_status: 'unpaid',
+        payment_status: isQuoteOnlyService ? 'unpaid' : (reservationPaymentMethod === 'cash' ? 'final_pending' : 'unpaid'),
         status: isQuoteOnlyService ? 'quote_pending' : 'confirmed',
-        payment_stage: null,
-        payment_method: null,
+        payment_stage: isQuoteOnlyService ? null : (reservationPaymentMethod === 'cash' ? 'final' : null),
+        payment_method: isQuoteOnlyService ? null : reservationPaymentMethod,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       };
@@ -655,7 +652,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
 
       const bid = savedBooking[0].id;
       setBookingId(bid);
-      saveDraftNow({ bookingId: bid, bookingStep: 3 });
+      saveDraftNow({ bookingId: bid, bookingStep: 2 });
 
       // Auto-save user to user_profiles so admin can see their details
       try {
@@ -730,14 +727,13 @@ Thank you for booking with us!
         console.error("WhatsApp sending error:", whatsappErr);
       }
 
-	      const reservationAmount = tripEstimate?.reservationFeeCents ?? null;
       setSubmitStatus({
 	        type: "success",
-	        message: isQuoteOnlyService
-	          ? "Booking confirmed. Please wait for a quote to be processed."
-	          : "Booking confirmed. Payment is due after your trip; pay your driver by M-Pesa or cash, or use Paystack from My Bookings."
+        message: isQuoteOnlyService
+          ? "Booking received. Please wait for a quote to be processed."
+          : "Booking received. Choose app payment or cash below. Cash payments are confirmed by your driver."
 	      });
-      setBookingStep(isQuoteOnlyService ? 2 : 3);
+      setBookingStep(2);
 	      setActiveBooking({
         id: bid,
         service: config.label,
@@ -751,10 +747,10 @@ Thank you for booking with us!
         phoneNumber,
 	        status: isQuoteOnlyService ? "Quote Pending" : "Active",
 	        flightNumber: bookingPayload.flight_number || null,
-	        paymentStatus: bookingPayload.payment_status,
-	        paymentMethod: bookingPayload.payment_method || reservationPaymentMethod || "paystack",
-	        paymentStage: bookingPayload.payment_stage || null,
-	        reservationAmount: 0,
+        paymentStatus: bookingPayload.payment_status,
+        paymentMethod: bookingPayload.payment_method,
+        paymentStage: bookingPayload.payment_stage,
+        reservationAmount: tripEstimate?.totalPriceCents ?? null,
 	        totalPriceAmount: tripEstimate?.totalPriceCents ?? null,
         finalPaymentAmount: tripEstimate?.totalPriceCents ?? null,
 	        distanceKm: tripEstimate?.distanceKm ?? null,
@@ -858,8 +854,8 @@ Thank you for booking with us!
       return;
     }
 
-    const paymentStage = normalizePaymentStage(stage);
-    const selectedMethod = paymentStage === "final" ? FINAL_PAYMENT_METHOD : reservationPaymentMethod;
+    const selectedMethod = reservationPaymentMethod;
+    const paymentStage = selectedMethod === "cash" ? "final" : normalizePaymentStage(stage);
     if (selectedMethod === "paystack" && !import.meta.env.VITE_PAYSTACK_PUBLIC_KEY?.trim()) {
       setPaymentFeedback({
         type: "error",
@@ -881,8 +877,7 @@ Thank you for booking with us!
     // Mark this payment as processing
     paymentProcessingRef.current[paymentKey] = true;
 
-    const amount =
-      paymentStage === "final" ? activeBooking.finalPaymentAmount : activeBooking.reservationAmount;
+    const amount = activeBooking.totalPriceAmount || activeBooking.finalPaymentAmount || activeBooking.reservationAmount;
     if (!amount || amount <= 0) {
       delete paymentProcessingRef.current[paymentKey];
       setPaymentFeedback({
@@ -1000,7 +995,7 @@ Thank you for booking with us!
 
         setPaymentFeedback({
           type: "success",
-          message: "Cash payment recorded. An admin will confirm once payment is received."
+          message: "Cash selected. Your driver will confirm payment after receiving it."
         });
       } catch (err) {
         setPaymentFeedback({
@@ -1334,9 +1329,8 @@ Thank you for booking with us!
       ? locationCoords[resolvedLocationFields.dropoffField]
       : null;
   const paymentStatusValue = activeBooking?.paymentStatus || "unpaid";
-  const paymentStatusIsPaid = hasPaidReservation(paymentStatusValue);
-  const reservationPaymentDisabled =
-    ["reservation_paid", "paid", "reservation_pending"].includes(paymentStatusValue);
+  const paymentStatusIsPaid = paymentStatusValue === "paid";
+  const reservationPaymentDisabled = paymentStatusValue === "paid" || (isPendingPaymentStatus(paymentStatusValue) && reservationPaymentMethod === activeBooking?.paymentMethod);
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] pt-24 sm:pt-28 pb-14 sm:pb-20">
@@ -1358,35 +1352,13 @@ Thank you for booking with us!
             </div>
             <div className="min-w-0">
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 leading-tight">{config.label}</h1>
-              <p className="text-gray-500 text-sm">Simple 3-step flow: details, payment, confirmation</p>
+              <p className="text-gray-500 text-sm">Add your trip details, then choose how you’ll pay.</p>
             </div>
           </div>
 
           {/* Progress Step Indicator */}
-          <div className="flex items-center justify-center gap-0 mb-6 max-w-[240px] mx-auto">
-            {/* Step 1 */}
-            <div className="flex flex-col items-center gap-0.5">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all duration-500 ${bookingStep >= 1 ? 'bg-[#C5A059] border-[#C5A059] text-white' : 'bg-white border-gray-300 text-gray-400'}`}>
-                {bookingStep > 1 ? <CheckCircle size={12} /> : '1'}
-              </div>
-              <span className={`text-[8px] font-semibold uppercase tracking-wide ${bookingStep === 1 ? 'text-[#8B6B2E]' : 'text-gray-400'}`}>Details</span>
-            </div>
-            <div className={`flex-1 h-[2px] mb-3 transition-colors duration-500 ${bookingStep >= 2 ? 'bg-[#C5A059]' : 'bg-gray-200'}`}></div>
-            {/* Step 2 */}
-            <div className="flex flex-col items-center gap-0.5">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all duration-500 ${bookingStep >= 2 ? 'bg-[#C5A059] border-[#C5A059] text-white' : 'bg-white border-gray-300 text-gray-400'}`}>
-                {bookingStep > 2 ? <CheckCircle size={12} /> : '2'}
-              </div>
-              <span className={`text-[8px] font-semibold uppercase tracking-wide ${bookingStep === 2 ? 'text-[#8B6B2E]' : 'text-gray-400'}`}>Payment</span>
-            </div>
-            <div className={`flex-1 h-[2px] mb-3 transition-colors duration-500 ${bookingStep >= 3 ? 'bg-[#C5A059]' : 'bg-gray-200'}`}></div>
-            {/* Step 3 */}
-            <div className="flex flex-col items-center gap-0.5">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-all duration-500 ${bookingStep >= 3 ? 'bg-[#C5A059] border-[#C5A059] text-white' : 'bg-white border-gray-300 text-gray-400'}`}>
-                {bookingStep >= 3 ? <CheckCircle size={12} /> : '3'}
-              </div>
-              <span className={`text-[8px] font-semibold uppercase tracking-wide ${bookingStep === 3 ? 'text-[#8B6B2E]' : 'text-gray-400'}`}>Confirmed</span>
-            </div>
+          <div className="mb-6 h-1.5 max-w-md mx-auto overflow-hidden rounded-full bg-gray-200">
+            <div className={`h-full rounded-full bg-[#C5A059] transition-all ${bookingStep >= 2 ? 'w-full' : 'w-1/2'}`} />
           </div>
         </div>
 
@@ -1642,29 +1614,15 @@ Thank you for booking with us!
                          </div>
                        )}
                     </div>
-                    <p className="text-xs text-gray-500">20% refundable reservation · Final payment after confirmation</p>
+                    <p className="text-xs text-gray-500">Pay the full fare in the app or give cash to your driver.</p>
                   </div>
                   {tripEstimate ? (
                     <div className="px-4 pb-4">
-                      <div className="grid gap-2 text-center grid-cols-1 sm:grid-cols-2">
+                      <div className="grid gap-2 text-center grid-cols-1">
                         <div className="bg-white rounded-lg border border-gray-100 p-3 shadow-[0_6px_16px_rgba(15,23,42,0.04)]">
                           <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Total Fare</p>
                           <p className="text-lg font-black text-gray-900 mt-0.5">{formatKesFromCents(tripEstimate.totalPriceCents)}</p>
                         </div>
-                        <div className="bg-[#C5A059]/10 rounded-lg border border-[#C5A059]/20 p-3">
-                          <p className="text-[10px] text-[#C5A059] uppercase tracking-wider font-semibold">Reserve (20%)</p>
-                          <p className="text-lg font-black text-[#C5A059] mt-0.5">{formatKesFromCents(tripEstimate.reservationFeeCents)}</p>
-                        </div>
-                      </div>
-                      <div className="mt-3 flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                        <Shield size={14} className="text-green-600 flex-shrink-0" />
-                        <p className="text-[11px] text-green-700 font-medium">
-                          20% deposit is <span className="font-bold">fully refundable</span> if cancelled within 24 hours
-                        </p>
-                      </div>
-                      <div className="mt-2 flex items-center gap-2 text-xs text-gray-400">
-                        <Info size={12} />
-                        <span>Remaining {formatKesFromCents(tripEstimate.finalPaymentCents)} payable after trip confirmation</span>
                       </div>
                     </div>
                   ) : (
@@ -1767,7 +1725,7 @@ Thank you for booking with us!
                   </>
                 ) : (
                   <>
-                    Continue to Payment
+                    Book Ride
                     <ArrowRight size={18} />
                   </>
                 )}
@@ -1801,24 +1759,24 @@ Thank you for booking with us!
 	              </section>
 	            )}
 
-	            {!activeBooking?.quoteOnly && activeBooking?.paymentMethod === "cash" && (
+		            {!activeBooking?.quoteOnly && activeBooking?.paymentMethod === "cash" && (
 	              <section className="bg-white rounded-xl border border-[#C5A059]/30 p-5 sm:p-8 shadow-[0_10px_28px_rgba(197,160,89,0.08)]">
 	                <div className="flex items-start gap-3">
 	                  <div className="mt-0.5 text-[#C5A059]"><Banknote size={20} /></div>
 	                  <div>
 	                    <h2 className="text-xl font-bold text-gray-900">Cash Payment</h2>
 	                    <p className="text-sm text-gray-600 mt-1">
-	                      Your booking is confirmed. You can pay <strong>{formatKesFromCents(activeBooking?.totalPriceAmount || 0)}</strong> in cash when the driver arrives.
+		                      Pay the full fare of <strong>{formatKesFromCents(activeBooking?.totalPriceAmount || 0)}</strong> in cash to your driver. The driver will confirm receipt in the app.
 	                    </p>
 	                    <p className="text-xs text-gray-500 mt-2">
-	                      No deposit is required upfront.
+		                      Payment will remain pending until the driver confirms receipt.
 	                    </p>
 	                  </div>
 	                </div>
 	              </section>
 	            )}
 
-	            {!activeBooking?.quoteOnly && activeBooking?.paymentMethod !== "cash" && (
+		            {!activeBooking?.quoteOnly && (
 	              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 	            <section className="bg-white rounded-xl border border-gray-200 p-5 sm:p-8 shadow-[0_10px_28px_rgba(15,23,42,0.05)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -1917,9 +1875,9 @@ Thank you for booking with us!
 
             <section className="bg-white rounded-xl border border-gray-200 p-5 sm:p-8 shadow-[0_10px_28px_rgba(15,23,42,0.05)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <h2 className="text-xl font-bold text-gray-900">Reserve Booking Payment</h2>
+	                <h2 className="text-xl font-bold text-gray-900">Pay Your Fare</h2>
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-700 bg-green-100 border border-green-200 px-2.5 py-1 rounded-full uppercase tracking-wider">
-                  <Shield size={11} /> Refundable 24hrs
+	                  <Shield size={11} /> Secure payment
                 </span>
               </div>
               <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 sm:p-5 space-y-3">
@@ -1928,12 +1886,8 @@ Thank you for booking with us!
                   <p className="text-xl font-bold text-gray-900">{formatKesFromCents(activeBooking?.totalPriceAmount || 0)}</p>
                 </div>
                 <div className="flex flex-col min-[380px]:flex-row min-[380px]:items-center justify-between gap-1">
-                  <p className="text-gray-600">Reservation Fee</p>
-                  <p className="text-xl font-bold text-gray-900">{formatKesFromCents(activeBooking?.reservationAmount || 0)}</p>
-                </div>
-                <div className="flex flex-col min-[380px]:flex-row min-[380px]:items-center justify-between gap-1">
-                  <p className="text-gray-600">Final Payment (on trip confirmation)</p>
-                  <p className="font-semibold text-gray-900">{formatKesFromCents(activeBooking?.finalPaymentAmount || 0)}</p>
+	                  <p className="text-gray-600">Amount due</p>
+	                  <p className="text-xl font-bold text-gray-900">{formatKesFromCents(activeBooking?.totalPriceAmount || 0)}</p>
                 </div>
                 <div className="flex flex-col min-[380px]:flex-row min-[380px]:items-center justify-between gap-2">
                   <p className="text-gray-600">Payment Status</p>
@@ -2051,7 +2005,7 @@ Thank you for booking with us!
               )}
 
 	              <div className="mt-4 space-y-2">
-	                <label className="text-xs font-semibold text-gray-500">Reservation payment method</label>
+	                <label className="text-xs font-semibold text-gray-500">Choose payment method</label>
 	                <div className="grid gap-2 sm:grid-cols-3">
 	                  {paymentMethodOptions.map((method) => {
 	                    const Icon = paymentMethodIcons[method.value] || CreditCard;
@@ -2107,13 +2061,11 @@ Thank you for booking with us!
 	              <button
 	                type="button"
 	                disabled={activeBooking?.quoteOnly || reservationPaymentDisabled}
-	                onClick={() => handleBookingPayment("reservation")}
+		                onClick={() => handleBookingPayment("final")}
 	                className="mt-5 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg px-6 py-3 bg-[#C5A059] hover:bg-[#1A1A1A] text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:-translate-y-0.5 shadow-[0_10px_24px_rgba(197,160,89,0.18)]"
 	              >
 	                {isPaying ? <Loader size={18} className="animate-spin" /> : <CreditCard size={18} />}
-	                {paymentStatusValue === "reservation_paid" || paymentStatusValue === "paid"
-	                  ? "Reservation Paid"
-	                  : "Pay 20% Reservation"}
+		                {paymentStatusValue === "paid" ? "Paid" : reservationPaymentMethod === "cash" ? "Cash selected — pay driver" : "Pay Full Fare"}
 	              </button>
 		            </section>
 		            </div>

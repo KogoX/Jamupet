@@ -21,8 +21,8 @@ export default function BookingForm() {
     date: "",
     time: "",
     hours: "Transfer Only", 
-    passengers: "1",
-    vehicleType: "Executive Sedan",
+    passengers: "",
+    vehicleType: "",
     serviceCategory: location.state?.type || ""
   });
 
@@ -176,8 +176,8 @@ export default function BookingForm() {
           date: "",
           time: "",
           hours: "Transfer Only",
-          passengers: "1",
-          vehicleType: "Executive Sedan",
+          passengers: "",
+          vehicleType: "",
           serviceCategory: ""
         });
       }, 2000);

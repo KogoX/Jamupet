@@ -279,11 +279,10 @@ export default function DriverTrips() {
 
   const handleConfirmCash = async () => {
     if (!activeBooking?.id || activeBooking.payment_method !== 'cash') return
-    if (!window.confirm('Confirm that you received the full cash payment and mark this trip as completed?')) return
+    if (!window.confirm('Confirm that you received the full cash payment?')) return
     try {
       setCashLoading(true)
       await confirmCashPayment(activeBooking.id)
-      await handleUpdateStatus('completed')
     } catch (err) {
       alert(`Unable to confirm cash payment: ${err.message}`)
     } finally {
@@ -469,7 +468,7 @@ export default function DriverTrips() {
                     {activeBooking.payment_method === 'cash' && !['paid', 'reservation_paid'].includes(activeBooking.payment_status) && (
                       <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
                         <p className="text-xs font-semibold text-amber-900">Cash payment</p>
-                        <p className="mt-1 text-xs text-amber-800">Collect the cash due for this payment stage. Confirm it here after receiving the amount.</p>
+                        <p className="mt-1 text-xs text-amber-800">Collect the full fare in cash and confirm receipt here.</p>
                         <button type="button" onClick={handleConfirmCash} disabled={cashLoading} className="mt-3 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50">
                           {cashLoading ? 'Saving…' : 'Confirm cash received'}
                         </button>

@@ -157,7 +157,7 @@ export default function MyBookingsPage() {
       booking_date: booking.booking_date || "",
       pickup_time: booking.pickup_time || "",
       vehicle_type: booking.vehicle_type || "",
-      passengers: booking.passengers || 1
+      passengers: booking.passengers || ""
     });
   };
 
@@ -171,7 +171,7 @@ export default function MyBookingsPage() {
       booking_date: "",
       pickup_time: "",
       vehicle_type: "",
-      passengers: 1
+        passengers: ""
     });
   };
 
