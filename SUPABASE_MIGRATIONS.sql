@@ -356,6 +356,11 @@ CREATE TRIGGER update_flight_bookings_updated_at
   EXECUTE FUNCTION update_updated_at_column();
 
 -- Grant permissions
+-- Required by foreign-key checks that reference auth.users from authenticated
+-- requests (for example, inserting and selecting user-owned bookings).
+-- RLS on public tables still limits each user to their own rows.
+GRANT SELECT ON auth.users TO authenticated;
+
 GRANT SELECT, INSERT, UPDATE ON bookings TO authenticated;
 GRANT SELECT ON flights TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON flight_bookings TO authenticated;
