@@ -279,11 +279,11 @@ export default function DriverTrips() {
 
   const handleConfirmCash = async () => {
     if (!activeBooking?.id || activeBooking.payment_method !== 'cash') return
-    if (!window.confirm('Confirm that you received the cash payment for this trip?')) return
+    if (!window.confirm('Confirm that you received the full cash payment and mark this trip as completed?')) return
     try {
       setCashLoading(true)
       await confirmCashPayment(activeBooking.id)
-      await loadDashboard()
+      await handleUpdateStatus('completed')
     } catch (err) {
       alert(`Unable to confirm cash payment: ${err.message}`)
     } finally {

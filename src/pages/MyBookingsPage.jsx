@@ -464,8 +464,7 @@ export default function MyBookingsPage() {
 
 	  const processFinalPayment = async (booking, method = "paystack") => {
     const totalPrice = Number(booking.total_price || 0);
-    const reservationFee = Number(booking.price_amount || 0);
-    const balanceDue = Math.max(totalPrice - reservationFee, 0);
+    const balanceDue = totalPrice;
 
     if (balanceDue <= 0) {
       setActionMessage({ type: "error", message: "No outstanding final payment for this booking." });
@@ -474,6 +473,38 @@ export default function MyBookingsPage() {
 
     setProcessingFinalPaymentBookingId(booking.id);
     setActionMessage(null);
+
+    if (method === "cash") {
+      const reference = `cash_${booking.id}_final`;
+      try {
+        const { error: insertError } = await supabase.from("payments").insert({
+          booking_id: booking.id,
+          user_id: user.id,
+          amount: balanceDue,
+          payment_method: "cash",
+          payment_stage: "final",
+          reference,
+          status: "pending",
+          provider_payload: null
+        });
+        if (insertError) throw insertError;
+        const { error: updateError } = await supabase
+          .from("bookings")
+          .update({ payment_status: "final_pending", payment_method: "cash", payment_stage: "final", payment_reference: reference })
+          .eq("id", booking.id)
+          .eq("user_id", user.id);
+        if (updateError) throw updateError;
+        setBookings((prev) => prev.map((item) => item.id === booking.id
+          ? { ...item, payment_status: "final_pending", payment_method: "cash", payment_stage: "final", payment_reference: reference }
+          : item));
+        setActionMessage({ type: "success", message: "Cash selected. Pay your driver after the trip; they will confirm receipt." });
+      } catch (err) {
+        setActionMessage({ type: "error", message: `Unable to select cash payment: ${err.message}` });
+      } finally {
+        setProcessingFinalPaymentBookingId(null);
+      }
+      return;
+    }
 
 	    if (method === "mpesa") {
 	      const phone = (finalMpesaPhones[booking.id] || "").trim();
@@ -1103,7 +1134,7 @@ export default function MyBookingsPage() {
                               Download Receipt
                             </button>
                           )}
-                          {booking.payment_status === "reservation_paid" && booking.status !== "cancelled" && (
+                          {booking.payment_status !== "paid" && booking.status === "completed" && Number(booking.total_price || 0) > 0 && (
                             <div className="flex flex-wrap items-center gap-2">
                               <select
                                 value={finalPaymentMethods[booking.id] || "paystack"}
@@ -1117,6 +1148,7 @@ export default function MyBookingsPage() {
                               >
                                 <option value="paystack">Paystack (Card/Bank)</option>
                                 <option value="mpesa">M-Pesa (STK Push)</option>
+                                <option value="cash">Cash (Pay Driver)</option>
                               </select>
                               {finalPaymentMethods[booking.id] === "mpesa" && (
                                 <input
@@ -1143,7 +1175,7 @@ export default function MyBookingsPage() {
                                 ) : (
                                   <Car size={14} />
                                 )}
-                                Pay Balance
+                                {finalPaymentMethods[booking.id] === "cash" ? "Record Cash Option" : "Pay Trip Fare"}
                               </button>
                             </div>
                           )}

@@ -207,7 +207,7 @@ export default function BookingModal({ booking, isOpen, onClose, onStatusChange,
                 <span>{totalFare}</span>
 	              </div>
 	              <div className="flex items-center justify-between">
-                <span>Reservation Fee (20%)</span>
+                <span>Paid Upfront</span>
                 <span>{reservationFee}</span>
               </div>
               {Number(waitingChargeCents) > 0 && (

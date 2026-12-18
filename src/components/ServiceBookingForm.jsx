@@ -60,7 +60,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
     mpesa: Phone,
     cash: Banknote
   };
-  const [reservationPaymentMethod, setReservationPaymentMethod] = useState(initialDraft?.reservationPaymentMethod || "paystack");
+  const [reservationPaymentMethod, setReservationPaymentMethod] = useState(initialDraft?.reservationPaymentMethod || "cash");
   const FINAL_PAYMENT_METHOD = "paystack";
 
   // Service icons mapping
@@ -81,7 +81,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
       fields: [
         { name: "airport", label: "Airport", placeholder: "JKIA or Wilson", required: true },
         { name: "destination", label: "Destination", placeholder: "Your destination", required: true },
-        { name: "flightNumber", label: "Flight Number (Optional)", placeholder: "e.g., KQ101", required: false },
+        { name: "flightNumber", label: "Flight Number", placeholder: "e.g., KQ101", required: true },
         { name: "date", label: "Arrival Date", type: "date", required: true },
         { name: "time", label: "Pickup Time", type: "time", required: true }
       ]
@@ -223,7 +223,6 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
       if (cancelled || error || !data) return;
       const isPaid = hasPaidReservation(data.payment_status);
       const savedTotal = Number(data.total_price || activeBooking.totalPriceAmount || 0);
-      const savedReservation = Number(data.price_amount || data.reservation_amount || activeBooking.reservationAmount || 0);
       const paymentStatus = data.payment_status || activeBooking.paymentStatus;
       setBookingId(data.id);
       setActiveBooking((current) => ({
@@ -236,13 +235,11 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
         passengers: data.passengers || current.passengers,
         vehicleType: data.vehicle_type || current.vehicleType,
         paymentStatus,
-        reservationAmount: savedReservation || current.reservationAmount,
+        reservationAmount: 0,
         totalPriceAmount: savedTotal || current.totalPriceAmount,
-        finalPaymentAmount: Math.max(savedTotal - savedReservation, 0) || current.finalPaymentAmount,
+        finalPaymentAmount: savedTotal || current.finalPaymentAmount,
       }));
-      if ((isPaid || paymentStatus === "reservation_pending") && bookingStep < (isPaid ? 3 : 2)) {
-        setBookingStep(isPaid ? 3 : 2);
-      }
+      if (isPaid && bookingStep < 3) setBookingStep(3);
     };
     restoreBooking();
     return () => { cancelled = true; };
@@ -640,8 +637,9 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
         status: isQuoteOnlyService ? 'quote_pending' : 'pending',
         notes: formData.specialRequests || formData.notes || '',
         total_price: tripEstimate?.totalPriceCents ?? null,
-        price_amount: tripEstimate?.reservationFeeCents ?? null,
-        payment_status: 'pending',
+        price_amount: null,
+        payment_status: 'unpaid',
+        status: isQuoteOnlyService ? 'quote_pending' : 'confirmed',
         payment_stage: null,
         payment_method: null,
         created_at: new Date().toISOString(),
@@ -657,7 +655,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
 
       const bid = savedBooking[0].id;
       setBookingId(bid);
-      saveDraftNow({ bookingId: bid, bookingStep: 2 });
+      saveDraftNow({ bookingId: bid, bookingStep: 3 });
 
       // Auto-save user to user_profiles so admin can see their details
       try {
@@ -733,13 +731,13 @@ Thank you for booking with us!
       }
 
 	      const reservationAmount = tripEstimate?.reservationFeeCents ?? null;
-	      setSubmitStatus({
+      setSubmitStatus({
 	        type: "success",
 	        message: isQuoteOnlyService
 	          ? "Booking confirmed. Please wait for a quote to be processed."
-	          : "Booking confirmed. Proceed to payment to reserve this booking."
+	          : "Booking confirmed. Payment is due after your trip; pay your driver by M-Pesa or cash, or use Paystack from My Bookings."
 	      });
-          setBookingStep(2); // Advance to Payment Step
+      setBookingStep(isQuoteOnlyService ? 2 : 3);
 	      setActiveBooking({
         id: bid,
         service: config.label,
@@ -756,9 +754,9 @@ Thank you for booking with us!
 	        paymentStatus: bookingPayload.payment_status,
 	        paymentMethod: bookingPayload.payment_method || reservationPaymentMethod || "paystack",
 	        paymentStage: bookingPayload.payment_stage || null,
-	        reservationAmount,
+	        reservationAmount: 0,
 	        totalPriceAmount: tripEstimate?.totalPriceCents ?? null,
-	        finalPaymentAmount: tripEstimate?.finalPaymentCents ?? null,
+        finalPaymentAmount: tripEstimate?.totalPriceCents ?? null,
 	        distanceKm: tripEstimate?.distanceKm ?? null,
 	        pricingStart: tripEstimate?.startPoint ?? null,
 	        pricingEnd: tripEstimate?.endPoint ?? null,
