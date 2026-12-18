@@ -57,6 +57,9 @@ function AppContent({ isLoading }) {
 
   // Clean OAuth tokens from the URL using React Router (to prevent React Router from restoring them)
   useEffect(() => {
+    // Supabase needs the recovery token/hash to finish its password recovery
+    // callback. ResetPassword handles the recovery session before cleaning it.
+    if (location.pathname === "/reset-password") return;
     if (location.hash.includes("access_token") || location.search.includes("code=")) {
       // Give Supabase a brief moment to process the tokens before wiping them
       const timer = setTimeout(() => {

@@ -14,24 +14,36 @@ export default function ResetPassword() {
 
   useEffect(() => {
     let isMounted = true
+    let recoveryEventReceived = false
+
+    const { data: { subscription } } = supabaseAuth.onAuthStateChange((event, session) => {
+      if (!isMounted) return
+      if (event === 'PASSWORD_RECOVERY') {
+        recoveryEventReceived = true
+        setHasSession(!!session)
+      } else if (event === 'SIGNED_IN' && session) {
+        setHasSession(true)
+      }
+    })
 
     const loadSession = async () => {
       try {
+        // Let Supabase finish processing an access token/code from the recovery
+        // link before treating an empty session as an expired link.
         const { data: { session } } = await supabaseAuth.getSession()
-        if (isMounted) setHasSession(!!session)
+        if (isMounted && session) setHasSession(true)
+        window.setTimeout(async () => {
+          if (!isMounted || recoveryEventReceived) return
+          const { data: { session: settledSession } } = await supabaseAuth.getSession()
+          if (isMounted && !settledSession) setHasSession(false)
+          else if (isMounted) setHasSession(true)
+        }, 500)
       } catch {
         if (isMounted) setHasSession(false)
       }
     }
 
     loadSession()
-
-    const { data: { subscription } } = supabaseAuth.onAuthStateChange((event, session) => {
-      if (!isMounted) return
-      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
-        setHasSession(!!session)
-      }
-    })
 
     return () => {
       isMounted = false
