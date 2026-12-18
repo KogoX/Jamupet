@@ -78,7 +78,17 @@ export function useAuth() {
         options: { data: { full_name: fullName.trim() } }
       })
       if (error) throw error
-      return data
+      if (data.session) return data
+
+      // When signup returns without a session, authenticate immediately if the
+      // account is ready to use. Projects requiring email confirmation will
+      // return their normal confirmation-required error here.
+      const { data: signInData, error: signInError } = await supabaseAuth.signInWithPassword({
+        email,
+        password
+      })
+      if (signInError) throw signInError
+      return { ...data, ...signInData }
     } catch (err) {
       setError(err.message)
       throw err

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertCircle, Loader, Apple, X, Mail, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, Loader, Apple, X, Mail, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { mountGoogleSignInButton } from '../components/GoogleOneTap'
 
@@ -29,6 +29,8 @@ export default function AuthPage() {
   const [formErrors, setFormErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   useEffect(() => {
     sessionStorage.setItem('auth-return-to', returnTo)
@@ -232,17 +234,23 @@ export default function AuthPage() {
             {/* Password */}
             <div>
               <label className="sr-only" htmlFor="auth-password">Password</label>
-              <input
-                id="auth-password"
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Password"
-                className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
-                  formErrors.password ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
-                }`}
-              />
+              <div className="relative">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Password"
+                  className={`w-full rounded-xl border bg-white p-3 pr-11 text-sm font-medium text-stone-900 outline-none transition placeholder-stone-400 ${
+                    formErrors.password ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
+                  }`}
+                />
+                <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-stone-400 transition hover:text-[#9b512f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B35A38]">
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
               {formErrors.password && (
                 <p className="text-red-300 text-xs mt-2 ml-1">{formErrors.password}</p>
               )}
@@ -264,17 +272,23 @@ export default function AuthPage() {
             {isSignUp && (
               <div>
                 <label className="sr-only" htmlFor="auth-confirm-password">Confirm password</label>
-                <input
-                  id="auth-confirm-password"
-                  type="password"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Confirm password"
-                  className={`w-full p-3 bg-white rounded-xl border transition-all outline-none text-sm text-stone-900 font-medium placeholder-stone-400 ${
-                    formErrors.confirmPassword ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
-                  }`}
-                />
+                <div className="relative">
+                  <input
+                    id="auth-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    name="confirmPassword"
+                    autoComplete="new-password"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Confirm password"
+                    className={`w-full rounded-xl border bg-white p-3 pr-11 text-sm font-medium text-stone-900 outline-none transition placeholder-stone-400 ${
+                      formErrors.confirmPassword ? 'border-red-500' : 'border-stone-200 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10'
+                    }`}
+                  />
+                  <button type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={showConfirmPassword} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-stone-400 transition hover:text-[#9b512f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B35A38]">
+                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
                 {formErrors.confirmPassword && (
                   <p className="text-red-300 text-xs mt-2 ml-1">{formErrors.confirmPassword}</p>
                 )}
@@ -330,6 +344,8 @@ export default function AuthPage() {
                     setFormData({ email: '', password: '', fullName: '', confirmPassword: '' })
                     setFormErrors({})
                     setAcceptedTerms(false)
+                    setShowPassword(false)
+                    setShowConfirmPassword(false)
                     setResetError(null)
                   }}
                   className="text-[#9b512f] font-bold hover:underline"
@@ -356,14 +372,14 @@ export default function AuthPage() {
               <div className="pr-5">
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><CheckCircle2 size={25} /></div>
                 <h2 id="reset-dialog-title" className="text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl">Check your mailbox</h2>
-                <p className="mt-4 text-base leading-7 text-stone-500">If an account exists for <span className="font-medium text-stone-700">{resetEmail}</span>, we’ve sent a link to reset your password. Check your inbox and spam folder, then follow the link to choose a new password.</p>
+                <p className="mt-4 text-base leading-7 text-stone-500">If an account exists for <span className="font-medium text-stone-700">{resetEmail}</span>, we’ve sent a link to reset your password. Check your inbox and spam folder. The link expires after 1 hour, so request another if it has expired.</p>
                 <button type="button" onClick={() => setShowResetDialog(false)} className="mt-7 w-full rounded-xl bg-[#B35A38] px-5 py-3 font-semibold text-white transition hover:bg-[#984727]">Got it</button>
               </div>
             ) : (
               <>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#B35A38]/10 text-[#9b512f]"><Mail size={23} /></div>
                 <h2 id="reset-dialog-title" className="pr-6 text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl">Reset your password</h2>
-                <p className="mt-2 text-sm leading-6 text-stone-500">Enter the email address linked to your Jamupet Transit account and we’ll send you a reset link.</p>
+                <p className="mt-2 text-sm leading-6 text-stone-500">Enter the email address linked to your Jamupet Transit account. The reset link will expire after 1 hour.</p>
                 <form onSubmit={handleResetPassword} className="mt-6 space-y-4">
                   <label htmlFor="reset-email" className="sr-only">Email address</label>
                   <input id="reset-email" type="email" autoComplete="email" autoFocus required value={resetEmail} onChange={(event) => { setResetEmail(event.target.value); setResetError(null) }} placeholder="you@example.com" className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-[#B35A38] focus:ring-2 focus:ring-[#B35A38]/10" />

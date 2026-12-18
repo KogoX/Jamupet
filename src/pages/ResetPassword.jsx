@@ -90,7 +90,7 @@ export default function ResetPassword() {
             <div className="p-3 rounded-lg bg-red-500/20 border border-red-500/30 flex items-start gap-3">
               <AlertCircle size={18} className="text-red-300 flex-shrink-0 mt-0.5" />
               <p className="text-red-200 text-sm">
-                This reset link is invalid or expired. Please request a new one.
+                This reset link has expired or is invalid. Reset links expire after 1 hour. Please request a new link to reset your password.
               </p>
             </div>
           )}
