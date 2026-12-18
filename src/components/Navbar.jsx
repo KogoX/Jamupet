@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
-import { Menu, X, ChevronDown, User, BookMarked, LogOut } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, User, BookMarked, LogOut } from "lucide-react";
 import { useAuthContext } from "../context/AuthContext";
 import { useUnpaidBookingsCount } from "../hooks/useUnpaidBookingsCount";
 import { promptGoogleOneTap } from "./GoogleOneTap";
