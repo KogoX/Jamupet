@@ -778,11 +778,11 @@ export default function MyBookingsPage() {
         </div>
 
         {/* Final Payment Reminder - simple golden notice */}
-        {bookings.some(b => b.payment_status === 'reservation_paid' && b.status !== 'completed' && b.status !== 'cancelled') && (
+        {bookings.some(b => b.payment_status !== 'paid' && !['cancelled', 'quote_ready', 'awaiting_quote'].includes(b.payment_status) && Number(b.total_fare ?? b.total_price ?? 0) > 0) && (
           <div className="mb-6 flex items-center gap-3 rounded-xl border border-[#C5A059]/40 bg-[#C5A059]/8 px-5 py-3.5 shadow-sm">
             <span className="flex-shrink-0 w-2 h-2 rounded-full bg-[#C5A059] animate-pulse"></span>
             <p className="text-sm text-[#7A5E2A] font-medium">
-              You have bookings with an outstanding final balance — your chauffeur will guide you on how to complete payment after your trip.
+              Pay an outstanding fare here using M-Pesa or Paystack, or select cash to pay your driver and have them confirm receipt.
             </p>
           </div>
         )}
@@ -873,7 +873,7 @@ export default function MyBookingsPage() {
                   {editingBookingId === booking.id ? (
                     <div className="bg-gray-50 rounded-xl border border-gray-200 p-5 space-y-4">
                       <h3 className="text-sm font-bold text-gray-900 mb-2">Revise Trip Details</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <div className="divide-y divide-gray-100 text-sm">
                         <div>
                           <label className="block text-xs font-semibold text-gray-500 mb-1">Service Category</label>
                           <select
@@ -1059,7 +1059,7 @@ export default function MyBookingsPage() {
                       {/* Cancellation & Refund Detail Panel */}
                       {booking.status === "cancelled" &&
                         hasPaidReservation(booking.payment_status) && (
-                        <div className="bg-red-50/50 rounded-xl border border-red-100 p-4 mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div className="bg-red-50/50 rounded-xl border border-red-100 p-4 mt-4 divide-y divide-red-100 text-xs">
                           <div>
                             <p className="text-gray-500 font-semibold">Refund Status</p>
                             <p className="font-bold text-red-700 uppercase mt-0.5">{booking.refund_status || "pending"}</p>
@@ -1142,7 +1142,7 @@ export default function MyBookingsPage() {
                                 }
                                 className="border border-gray-300 bg-white rounded-lg px-2.5 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-[#C5A059]"
                               >
-                                <option value="paystack">Paystack (Card/Bank)</option>
+                                <option value="paystack">Paystack</option>
                                 <option value="mpesa">M-Pesa (STK Push)</option>
                                 <option value="cash">Cash (Pay Driver)</option>
                               </select>

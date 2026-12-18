@@ -50,7 +50,7 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
   const [paymentFeedback, setPaymentFeedback] = useState(null);
   const [pickupGps, setPickupGps] = useState(null);
   const paymentMethodOptions = [
-    { value: "paystack", label: "Paystack (Card/Bank)" },
+    { value: "paystack", label: "Paystack" },
     { value: "mpesa", label: "M-Pesa (STK Push)" },
     { value: "cash", label: "Cash (Pay Later)" }
   ];
