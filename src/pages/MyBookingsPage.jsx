@@ -1141,7 +1141,7 @@ export default function MyBookingsPage() {
                                 }
                                 className="border border-gray-300 bg-white rounded-lg px-2.5 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-[#C5A059]"
                               >
-                                <option value="paystack">Paystack</option>
+                                <option value="paystack">Paystack (Card/Bank)</option>
                                 <option value="mpesa">M-Pesa (STK Push)</option>
                                 <option value="cash">Cash (Pay Driver)</option>
                               </select>
