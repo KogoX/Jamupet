@@ -27,6 +27,7 @@ import {
 import { searchLocationsUnified } from "../lib/locationSearch";
 import { verifyPaymentServerSide } from "../lib/paymentVerification";
 import { initiateMpesaStkPush, verifyMpesaReceipt } from "../lib/mpesa";
+import { sendBookingEmail } from "../lib/emailService";
 
 export default function ServiceBookingForm({ serviceType, onBack }) {
   const { user } = useAuthContext();
@@ -653,6 +654,24 @@ export default function ServiceBookingForm({ serviceType, onBack }) {
       const bid = savedBooking[0].id;
       setBookingId(bid);
       saveDraftNow({ bookingId: bid, bookingStep: 2 });
+
+      if (user.email) {
+        const metadata = user.user_metadata || {};
+        const customerName = metadata.full_name || metadata.name || user.email;
+        const emailResult = await sendBookingEmail({
+          bookingId: bid,
+          userEmail: user.email,
+          userName: customerName,
+          pickupLocation: bookingPayload.pickup_location,
+          destinationLocation: bookingPayload.destination_location,
+          pickupDate: bookingPayload.booking_date,
+          pickupTime: bookingPayload.pickup_time || "To be confirmed",
+          passengers: bookingPayload.passengers,
+          vehicleType: bookingPayload.vehicle_type,
+          flightNumber: bookingPayload.flight_number
+        });
+        if (!emailResult.success) console.warn("Booking saved, but confirmation email could not be sent:", emailResult.error);
+      }
 
       // Auto-save user to user_profiles so admin can see their details
       try {

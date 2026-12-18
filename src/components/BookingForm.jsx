@@ -5,6 +5,7 @@ import BackButton from "../components/BackButton";
 import { useDatabase } from "../hooks/useDatabase";
 import { useAuthContext } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
+import { sendBookingEmail } from "../lib/emailService";
 
 export default function BookingForm() {
   const location = useLocation(); 
@@ -124,6 +125,23 @@ export default function BookingForm() {
 
       const bid = savedBooking[0].id;
       setBookingId(bid);
+
+      if (user.email) {
+        const metadata = user.user_metadata || {};
+        const emailResult = await sendBookingEmail({
+          bookingId: bid,
+          userEmail: user.email,
+          userName: metadata.full_name || metadata.name || user.email,
+          pickupLocation: bookingPayload.pickup_location,
+          destinationLocation: bookingPayload.destination_location,
+          pickupDate: bookingPayload.booking_date,
+          pickupTime: bookingPayload.pickup_time || "To be confirmed",
+          passengers: bookingPayload.passengers,
+          vehicleType: bookingPayload.vehicle_type,
+          flightNumber: bookingPayload.flight_number
+        });
+        if (!emailResult.success) console.warn("Booking saved, but confirmation email could not be sent:", emailResult.error);
+      }
 
       // If flight number provided, start tracking
        if (formData.flightNumber.trim()) {

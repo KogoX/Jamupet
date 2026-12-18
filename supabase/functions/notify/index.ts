@@ -26,6 +26,14 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+const escapeHtml = (value: unknown) => String(value ?? "Not provided").replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+}[character] ?? character));
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -82,7 +90,14 @@ serve(async (req: Request) => {
         })
       : "N/A";
 
-    const shortId = payload.bookingId.substring(0, 8);
+    const shortId = escapeHtml(payload.bookingId.substring(0, 8));
+    const customerName = escapeHtml(payload.userName);
+    const pickupLocation = escapeHtml(payload.pickupLocation);
+    const destinationLocation = escapeHtml(payload.destinationLocation);
+    const pickupTime = escapeHtml(payload.pickupTime);
+    const vehicleType = escapeHtml(payload.vehicleType);
+    const passengerCount = Number(payload.passengers) > 0 ? escapeHtml(payload.passengers) : "Not specified";
+    const flightNumber = payload.flightNumber ? escapeHtml(payload.flightNumber) : "";
 
     const svgIcon = {
       user:
@@ -108,15 +123,15 @@ serve(async (req: Request) => {
           <p style="margin:0 0 10px 0; font-weight:600;">Booking #${shortId}</p>
 
           <table style="width:100%; border-collapse:collapse; font-size:14px; color:#222;">
-            <tr><td style="width:28px; vertical-align:top;">${svgIcon.user}</td><td>${payload.userName}</td></tr>
-            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.calendar}</td><td style="padding-top:8px;">${formattedDate} • ${payload.pickupTime}</td></tr>
-            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.location}</td><td style="padding-top:8px;">Pickup: ${payload.pickupLocation}</td></tr>
-            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.location}</td><td style="padding-top:8px;">Destination: ${payload.destinationLocation}</td></tr>
-            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.car}</td><td style="padding-top:8px;">${payload.vehicleType} • ${payload.passengers} passenger(s)</td></tr>
-            ${payload.flightNumber ? `<tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.calendar}</td><td style="padding-top:8px;">Flight: ${payload.flightNumber}</td></tr>` : ""}
+            <tr><td style="width:28px; vertical-align:top;">${svgIcon.user}</td><td>${customerName}</td></tr>
+            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.calendar}</td><td style="padding-top:8px;">${formattedDate} &middot; ${pickupTime}</td></tr>
+            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.location}</td><td style="padding-top:8px;">Pickup: ${pickupLocation}</td></tr>
+            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.location}</td><td style="padding-top:8px;">Destination: ${destinationLocation}</td></tr>
+            <tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.car}</td><td style="padding-top:8px;">${vehicleType} &middot; ${passengerCount} passenger(s)</td></tr>
+            ${flightNumber ? `<tr><td style="vertical-align:top; padding-top:8px;">${svgIcon.calendar}</td><td style="padding-top:8px;">Flight: ${flightNumber}</td></tr>` : ""}
           </table>
 
-          <p style="margin:12px 0 0 0; color:#444; font-size:13px;">A driver will contact you with arrival details.</p>
+          <p style="margin:12px 0 0 0; color:#444; font-size:13px;">We may contact you if we need any more details about your trip. Your driver will also contact you with arrival details.</p>
 
           <div style="margin-top:12px; display:flex; gap:8px;">
             <a href="https://jamupettransit.com/bookings" style="background:#B35A38; color:#fff; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:14px;">Manage booking</a>
@@ -143,7 +158,7 @@ serve(async (req: Request) => {
         subject: `Booking Confirmed — Jamupet Transit #${shortId}`,
         // Send-only address is the envelope sender; route replies to support inbox
         reply_to: "support@jamupettransit.com",
-        text: `Booking ${shortId} confirmed for ${payload.userName} on ${formattedDate} at ${payload.pickupTime}. Manage: https://jamupettransit.com/bookings. For support: support@jamupettransit.com`,
+        text: `Booking ${shortId} confirmed for ${payload.userName} on ${formattedDate} at ${payload.pickupTime}. We may contact you if we need any more details about your trip. Your driver will contact you with arrival details. Manage your booking: https://jamupettransit.com/bookings. For support: support@jamupettransit.com`,
         html,
         headers: {
           "Reply-To": "support@jamupettransit.com",
