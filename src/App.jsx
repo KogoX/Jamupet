@@ -229,15 +229,42 @@ function AppContent({ isLoading }) {
 }
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => {
+    try {
+      return !sessionStorage.getItem("jamupet-initial-load-complete");
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2000);
+    if (!isLoading) return undefined;
+    let active = true;
+    const minimumDisplay = new Promise((resolve) => window.setTimeout(resolve, 650));
+    const pageReady = new Promise((resolve) => {
+      if (document.readyState === "complete") {
+        resolve();
+      } else {
+        window.addEventListener("load", resolve, { once: true });
+      }
+    });
+    const fallback = new Promise((resolve) => window.setTimeout(resolve, 5000));
 
-    return () => clearTimeout(timer);
-  }, []);
+    Promise.all([minimumDisplay, Promise.race([pageReady, fallback])]).then(() => {
+      if (active) {
+        try {
+          sessionStorage.setItem("jamupet-initial-load-complete", "true");
+        } catch {
+          // Storage can be disabled; the page should still become usable.
+        }
+        setIsLoading(false);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [isLoading]);
 
   return (
     <HelmetProvider>

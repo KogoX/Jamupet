@@ -4,13 +4,14 @@ import { CarFront } from "lucide-react";
 export default function Preloader({ isLoading }) {
   return (
     <div 
+      aria-hidden={!isLoading}
       className={`fixed inset-0 z-[9999] bg-[#050505] flex flex-col items-center justify-center transition-opacity duration-500 ${
         isLoading ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >
       <div className="flex flex-col items-center">
         {/* The Car (Bouncing slightly to simulate driving) */}
-        <div className="relative z-10 animate-[bounce_1s_infinite]">
+        <div className="relative z-10 animate-[driveBounce_1s_ease-in-out_infinite] motion-reduce:animate-none">
           <CarFront size={64} className="text-[#C5A059]" />
         </div>
 

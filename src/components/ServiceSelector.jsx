@@ -1,4 +1,4 @@
-import { Plane, Hotel, MapPin, Heart, Camera, Clock, ShoppingBag, ChevronRight, CarFront } from "lucide-react";
+import { Plane, Hotel, MapPin, Heart, Camera, Clock, ShoppingBag, ChevronRight } from "lucide-react";
 import { formatKesFromCents } from "../lib/paystack";
 
 const SERVICES = [
@@ -43,12 +43,6 @@ const SERVICES = [
     name: "Expedition Tours",
     description: "Custom expeditions for locals and travelers. Custom quote.",
     icon: Camera
-  },
-  {
-    id: "chauffeur",
-    name: "Private Chauffeur",
-    description: "A private driver and premium vehicle, arranged around your plans.",
-    icon: CarFront
   }
 ];
 
